@@ -910,11 +910,11 @@ html { scroll-snap-type: y proximity; }
 .wg-head .lead { margin-top: 22px; opacity: .72; max-width: 38em; }
 .wg-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); align-items: stretch; }
 .wg-item { display: flex; }
-.wg-card { flex: 1; display: flex; flex-direction: column; overflow: hidden; color: inherit; border-radius: 22px; background: color-mix(in srgb, #fff 5%, #0e1218); border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+.wg-card { flex: 1; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; color: inherit; border-radius: 22px; background: color-mix(in srgb, #fff 5%, #0e1218); border: 1px solid color-mix(in srgb, #fff 14%, transparent);
   transition: transform .5s cubic-bezier(.22, 1, .36, 1), border-color .35s, background .35s; }
 a.wg-card:hover, a.wg-card:focus-visible { transform: translateY(-8px); border-color: var(--blue); background: color-mix(in srgb, #fff 8%, #0e1218); }
 a.wg-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-.wg-shot { position: relative; aspect-ratio: 1168 / 880; overflow: hidden; background: #0b0e13; }
+.wg-shot { position: relative; aspect-ratio: 1168 / 880; overflow: hidden; background: #0b0e13; border-radius: 21px 21px 0 0; isolation: isolate; transform: translateZ(0); }   /* recorta bien las esquinas aunque la imagen se agrande al pasar el cursor */
 .wg-img { object-fit: cover; transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
 a.wg-card:hover .wg-img, a.wg-card:focus-visible .wg-img { transform: scale(1.06); }
 .wg-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 22px; }
