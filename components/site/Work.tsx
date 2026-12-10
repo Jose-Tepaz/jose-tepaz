@@ -89,31 +89,7 @@ export default function Work() {
   // progreso continuo del scroll: solo lo usa la pila de tarjetas del móvil
   const { ref, active, progress } = useStickyProgress(projects.length, true)
   // posición de la pila (0 a n-1), igual que en "Mi proceso"; la tarjeta "actual" es la que ya subió más de la mitad
-  // Un solo gesto de scroll = una tarjeta: el objetivo es un número entero (la tarjeta que corresponde al scroll) y la pila
-  // se desliza suavemente hacia él (animación propia, no pegada al dedo), así no se ve brusco ni se traba.
-  const last = projects.length - 1
-  const target = Math.min(last, Math.max(0, Math.round(progress * projects.length - 0.5)))
-  const [pos, setPos] = useState(target)
-  const cur = useRef(target)
-  useEffect(() => {
-    let raf = 0
-    let prev = performance.now()
-    const tick = (now: number) => {
-      const dt = Math.min(48, now - prev)
-      prev = now
-      const diff = target - cur.current
-      if (Math.abs(diff) < 0.002) {
-        cur.current = target
-        setPos(target)
-        return
-      }
-      cur.current += diff * (1 - Math.exp(-dt / 170))   // ≈ 0,5 s en llegar
-      setPos(cur.current)
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target])
+  const pos = Math.min(projects.length - 1, Math.max(0, progress * projects.length - 0.5))
   const mActive = Math.min(projects.length - 1, Math.round(pos))
 
   const track = useRef<HTMLUListElement>(null)
@@ -149,7 +125,7 @@ export default function Work() {
       data-section="trabajo"
       ref={ref}
       className="sec sec-dark sticky-sec work-sec"
-      style={{ '--n': projects.length, '--step': 55, '--pos': pos } as CSSProperties}
+      style={{ '--n': projects.length, '--step': 60, '--pos': pos } as CSSProperties}
     >
       {/* ---------- Escritorio: slide horizontal ---------- */}
       <div className="work-gallery">
