@@ -8,17 +8,6 @@ import { Reveal, ScrollHint, useStickyProgress } from './ui'
 /** "https://www.sitio.com/" -> "sitio.com" */
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
-/** Toda la tarjeta es un enlace al sitio real cuando el proyecto tiene `url`; si no, es una tarjeta normal. */
-function CardLink({ url, className, children }: { url?: string; className: string; children: ReactNode }) {
-  return url ? (
-    <a className={className} href={url} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  ) : (
-    <div className={className}>{children}</div>
-  )
-}
-
 type Project = (typeof projects)[number]
 
 /**
@@ -34,7 +23,7 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
     </>
   )
   const cta =
-    x.url && stack ? (
+    x.url ? (
       <a className="wg-cta" href={x.url} target="_blank" rel="noopener noreferrer">
         {label}
       </a>
@@ -69,14 +58,11 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
     </>
   )
 
-  return stack ? (
-    <article className="wg-card work-card" style={{ '--i': i } as CSSProperties}>
+  // La tarjeta ya no es un enlace: solo el botón "Ver sitio" abre el sitio (así arrastrar el slide nunca abre nada por error)
+  return (
+    <article className={stack ? 'wg-card work-card' : 'wg-card'} style={stack ? ({ '--i': i } as CSSProperties) : undefined}>
       {inner}
     </article>
-  ) : (
-    <CardLink url={x.url} className="wg-card">
-      {inner}
-    </CardLink>
   )
 }
 
@@ -244,7 +230,7 @@ export default function Work() {
               Proyectos que <span className="blue">llegaron a producción</span>
             </Reveal>
             <Reveal as="p" className="lead" delay={0.1}>
-              Software real, en producción y usado por personas reales. Toca un proyecto para ver lo que construí.
+              Software real, en producción y usado por personas reales. Pulsa «Ver sitio» para verlo funcionando.
             </Reveal>
           </div>
           <div className="wc-arrows">

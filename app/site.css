@@ -920,16 +920,15 @@ html { scroll-snap-type: y proximity; }
   .wc-track { cursor: grab; }
   .wc-track.is-anim { scroll-snap-type: none; }
   .wc-track.is-drag { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
-  .wc-track.is-drag a { pointer-events: none; }
 }
 .wc-item { flex: 0 0 calc((100% - 2 * var(--g)) / 2.35); min-width: 0; display: flex; scroll-snap-align: start; }
 .wg-card { flex: 1; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; color: inherit; border-radius: 22px; background: color-mix(in srgb, #fff 5%, #0e1218); border: 1px solid color-mix(in srgb, #fff 14%, transparent);
   transition: transform .5s cubic-bezier(.22, 1, .36, 1), border-color .35s, background .35s; }
-a.wg-card:hover, a.wg-card:focus-visible { transform: translateY(-8px); border-color: var(--blue); background: color-mix(in srgb, #fff 8%, #0e1218); }
-a.wg-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.wg-card:hover { transform: translateY(-8px); border-color: var(--blue); background: color-mix(in srgb, #fff 8%, #0e1218); }
+a.wg-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .wg-shot { position: relative; aspect-ratio: 1168 / 880; overflow: hidden; background: #0b0e13; border-radius: 21px 21px 0 0; isolation: isolate; transform: translateZ(0); }   /* recorta bien las esquinas aunque la imagen se agrande al pasar el cursor */
 .wg-img { object-fit: cover; transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
-a.wg-card:hover .wg-img, a.wg-card:focus-visible .wg-img { transform: scale(1.06); }
+.wg-card:hover .wg-img { transform: scale(1.06); }
 .wg-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 22px; }
 .wg-n { font-size: .72rem; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
 .wg-name { font-size: clamp(1.5rem, 2.2vw, 2.2rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; }
@@ -939,7 +938,7 @@ a.wg-card:hover .wg-img, a.wg-card:focus-visible .wg-img { transform: scale(1.06
 .wg-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 20px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; font-size: .85rem; transition: background .35s, color .35s; }
 .wg-cta { max-width: 100%; min-width: 0; }
 .wg-host { font-weight: 400; font-size: .7rem; opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-a.wg-card:hover .wg-cta, a.wg-card:focus-visible .wg-cta { background: #fff; color: var(--ink); }
+a.wg-cta:hover, a.wg-cta:focus-visible { background: #fff; color: var(--ink); }
 .wg-cta--off { background: transparent; border: 1px solid color-mix(in srgb, #fff 22%, transparent); font-weight: 500; opacity: .7; }
 @media (max-width: 1180px) { .wc-item { flex-basis: calc((100% - 1 * var(--g)) / 1.8); } }
 @media (max-width: 900px) { .wc-arrows { display: none; } .wc-item { flex-basis: min(46%, 340px); } }
