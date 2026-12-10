@@ -51,6 +51,7 @@ export const projects = [
       'Un sitio renovado que explica con claridad los servicios de ingeniería civil y topografía de Winkelman y le facilita a sus clientes en Estados Unidos ponerse en contacto.',
     tags: ['Diseño web', 'Desarrollo'],
     image: '/images/projects/winkelman-1.png',
+    url: 'https://www.winkelmann.com',
   },
   {
     name: 'GoAMS',
