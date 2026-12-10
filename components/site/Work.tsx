@@ -36,9 +36,9 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
         Ver sitio <span className="wg-host mono">{host(x.url)}</span>
       </span>
     )
-  ) : (
+  ) : x.internal ? (
     <span className="wg-cta wg-cta--off">Plataforma interna</span>
-  )
+  ) : null
 
   const inner = (
     <>

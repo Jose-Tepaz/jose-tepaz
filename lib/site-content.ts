@@ -36,13 +36,39 @@ export const clients = ['Teknergy', 'Winkelmann', 'Tienda Borgatta', 'Bales Hay'
 
 export const projects = [
   {
+    name: 'Epicare Insurance',
+    category: 'Agencia de seguros',
+    description:
+      'Sitio de una agencia de seguros en Estados Unidos que presenta sus contratos con más de 130 aseguradoras, su sistema de gestión y el soporte para sus agentes.',
+    tags: ['Sitio web', 'Seguros'],
+    image: '/images/projects/epicare.jpg',
+    url: 'https://epicareinsurance.com',
+  },
+  {
+    name: 'Baruch Real Estate',
+    category: 'Inmobiliaria',
+    description:
+      'Sitio de una inmobiliaria de la Costa del Sol y Andalucía: propiedades destacadas, búsqueda por ubicación y precio, y contacto directo con sus agentes.',
+    tags: ['Sitio web', 'Inmobiliaria'],
+    image: '/images/projects/baruch.jpg',
+    url: 'https://www.baruchrealestate.com',
+  },
+  {
+    name: 'Teknergy',
+    category: 'Transformación digital',
+    description:
+      'Sitio de una empresa de transformación digital que presenta sus servicios: software a la medida, desarrollo web y desarrollo móvil.',
+    tags: ['Sitio web', 'Tecnología'],
+    image: '/images/projects/teknergy.jpg',
+    url: 'https://teknergy.com',
+  },
+  {
     name: 'Eppigo',
     category: 'Marketplace de seguros',
     description:
       'Un marketplace para cotizar, comparar y contratar seguros en línea en Estados Unidos, en pocos pasos.',
     tags: ['Marketplace', 'Seguros'],
     image: '/images/projects/eppigo-4.png',
-    url: 'https://epicareinsurance.com',
   },
   {
     name: 'Winkelman',
@@ -51,7 +77,6 @@ export const projects = [
       'Un sitio renovado que explica con claridad los servicios de ingeniería civil y topografía de Winkelman y le facilita a sus clientes en Estados Unidos ponerse en contacto.',
     tags: ['Diseño web', 'Desarrollo'],
     image: '/images/projects/winkelman-1.png',
-    url: 'https://www.baruchrealestate.com',
   },
   {
     name: 'GoAMS',
@@ -60,7 +85,6 @@ export const projects = [
       'Una plataforma para agencias y agentes de seguros: pólizas, clientes, citas y comisiones en un solo panel.',
     tags: ['Web App', 'Seguros'],
     image: '/images/projects/go-ams.png',
-    url: 'https://teknergy.com',
   },
   {
     name: 'VSTCONTROL',
@@ -69,6 +93,7 @@ export const projects = [
       'Una plataforma interna para controlar facturas vencidas, cuentas por pagar y por cobrar y el avance de los proyectos, con un asistente de IA para interactuar con ella.',
     tags: ['Web App', 'IA'],
     image: '/images/projects/plataforma-de-control.png',
+    internal: true,   // herramienta interna: sin enlace público; la tarjeta lo indica
   },
 ]
 
