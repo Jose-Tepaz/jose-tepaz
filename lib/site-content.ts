@@ -42,6 +42,7 @@ export const projects = [
       'Un marketplace para cotizar, comparar y contratar seguros en línea en Estados Unidos, en pocos pasos.',
     tags: ['Marketplace', 'Seguros'],
     image: '/images/projects/eppigo-4.png',
+    url: 'https://www.eppigo.com',
   },
   {
     name: 'Winkelman',
@@ -57,7 +58,7 @@ export const projects = [
     description:
       'Una plataforma para agencias y agentes de seguros: pólizas, clientes, citas y comisiones en un solo panel.',
     tags: ['Web App', 'Seguros'],
-    image: '/images/projects/go-ams.png',
+    image: '/images/projects/go-ams-portada.jpg',
   },
   {
     name: 'VSTCONTROL',
