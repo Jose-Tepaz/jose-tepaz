@@ -886,3 +886,6 @@ html { scroll-snap-type: y proximity; }
 @media (min-width: 901px) { #ia { scroll-snap-align: start; } }
 
 @media (max-width: 340px) { .jn-bottom .jn-cta { margin-left: 5px; } .jn-bottom a:not(.jn-cta) { padding-inline: 8px; } }
+
+/* Trabajo selecto: la pila de tarjetas y el contador móvil solo existen en móvil (ver mobile.css) */
+.work-stack, .work-count--m { display: none; }

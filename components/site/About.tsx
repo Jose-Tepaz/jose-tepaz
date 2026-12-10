@@ -25,7 +25,7 @@ export default function About() {
 
           <div>
             <Reveal as="h2" className="display big">
-              Me integro a tu equipo <span className="blue">hasta que funciona.</span>
+              Me integro a <span className="blue">tu equipo.</span>
             </Reveal>
             <Reveal as="p" className="about-p" delay={0.1}>
               Soy José Tepáz, Forward Deployed Engineer. Llevo más de 6 años dentro de los equipos de mis clientes, llevando soluciones a producción. He trabajado con empresas de Guatemala, Latinoamérica, Estados Unidos y Europa, desde startups en etapa temprana hasta compañías consolidadas.

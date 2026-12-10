@@ -1,12 +1,16 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { projects } from '@/lib/site-content'
 import { ScrollHint, STEP_VH, useStickyProgress } from './ui'
 
 export default function Work() {
-  const { ref, active, goTo, ready } = useStickyProgress(projects.length, false, true)
+  // continuous=true: además del paso activo (paced) entrega el progreso continuo, que usa la pila de tarjetas del móvil.
+  const { ref, active, goTo, ready, progress } = useStickyProgress(projects.length, true, true)
+  // móvil: posición de la pila (0 a n-1), igual que en "Mi proceso"; la tarjeta "actual" es la que ya subió más de la mitad
+  const pos = Math.min(projects.length - 1, Math.max(0, progress * projects.length - 0.5))
+  const mActive = Math.min(projects.length - 1, Math.round(pos))
   const p = projects[active]
   const tilt = useRef<HTMLDivElement>(null)
 
@@ -32,7 +36,7 @@ export default function Work() {
       data-section="trabajo"
       ref={ref}
       className={`sec sec-dark sticky-sec${ready ? '' : ' no-anim'}`}
-      style={{ height: `${projects.length * STEP_VH + 100}vh` }}
+      style={{ height: `${projects.length * STEP_VH + 100}vh`, '--pos': pos } as CSSProperties}
     >
       <div className="sticky-in work-in">
         <div className="work-panel" onPointerMove={onMove} onPointerLeave={onLeave}>
@@ -47,8 +51,11 @@ export default function Work() {
               <span>
                 (03) Trabajo selecto<span className="work-top-long"> · Proyectos que llegaron a producción</span>
               </span>
-              <span className="mono">
+              <span className="mono work-count work-count--d">
                 {String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+              </span>
+              <span className="mono work-count work-count--m">
+                {String(mActive + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
               </span>
             </div>
 
@@ -75,6 +82,25 @@ export default function Work() {
                 </ul>
                 <p className="work-also">En producción y usado por personas reales.</p>
               </div>
+            </div>
+
+            {/* Móvil: las tarjetas de proyecto se apilan y cada una sube tapando a la anterior (ver mobile.css). En escritorio no se ve. */}
+            <div className="work-stack">
+              {projects.map((x, i) => (
+                <article key={x.name} className="work-card" style={{ '--i': i } as CSSProperties}>
+                  <div className="work-card-shot">
+                    <Image src={x.image} alt={`Proyecto ${x.name}`} fill sizes="(max-width: 900px) 90vw, 1px" className="work-card-img" />
+                  </div>
+                  <h2 className="display work-card-title">{x.name}</h2>
+                  <p className="work-meta">{x.category}</p>
+                  <p className="work-text">{x.description}</p>
+                  <ul className="chips">
+                    {x.tags.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
             </div>
 
             <div className="work-stage" aria-hidden="true">
