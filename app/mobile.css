@@ -185,12 +185,14 @@
    El carrusel sangra hasta los bordes de la pantalla (margen negativo + padding) y se ajusta tarjeta a tarjeta. */
 @media (max-width: 650px) {
   .problem-grid {
-    display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 8px; scroll-padding-inline: var(--gutter);
     scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   }
   .problem-grid::-webkit-scrollbar { display: none; }
   .problem-grid .problem-card { flex: 0 0 80%; scroll-snap-align: start; }
+  /* Las tarjetas solo aparecen con fundido (sin subir 26px): si subieran, empujarían el carrusel y aparecería un scroll vertical */
+  .problem-grid .problem-card.rv { transform: none; }
 }
 
 /* Teléfonos bajos (≈ 700px de alto o menos): texto algo más compacto para que la tarjeta entre completa */
@@ -207,7 +209,7 @@
    Cada tarjeta ocupa ~80% del ancho para que la siguiente se asome por la derecha. En tablet (651–900px) siguen apiladas al 100%. */
 @media (max-width: 650px) {
   #servicios .services-body {
-    flex-direction: row; align-items: stretch; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    flex-direction: row; align-items: stretch; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     /* .services-body ya es un .wrap (ocupa todo el ancho con padding lateral): no hace falta margen negativo */
     padding: 4px var(--gutter) 8px; scroll-padding-inline: var(--gutter);
     scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
