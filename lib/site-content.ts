@@ -60,6 +60,7 @@ export const projects = [
       'Una plataforma para agencias y agentes de seguros: pólizas, clientes, citas y comisiones en un solo panel.',
     tags: ['Web App', 'Seguros'],
     image: '/images/projects/go-ams.png',
+    url: 'https://epicareinsurance.com/go-ams/',
   },
   {
     name: 'VSTCONTROL',
