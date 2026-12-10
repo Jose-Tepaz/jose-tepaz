@@ -931,7 +931,8 @@ a.wg-card:hover .wg-img, a.wg-card:focus-visible .wg-img { transform: scale(1.06
 .wg-body .chips { margin-top: auto; padding-top: 6px; gap: 6px; }
 .wg-body .chips li { padding: 5px 11px; font-size: .75rem; }
 .wg-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 20px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; font-size: .85rem; transition: background .35s, color .35s; }
-.wg-host { font-weight: 400; font-size: .7rem; opacity: .85; }
+.wg-cta { max-width: 100%; min-width: 0; }
+.wg-host { font-weight: 400; font-size: .7rem; opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.wg-card:hover .wg-cta, a.wg-card:focus-visible .wg-cta { background: #fff; color: var(--ink); }
 .wg-cta--off { background: transparent; border: 1px solid color-mix(in srgb, #fff 22%, transparent); font-weight: 500; opacity: .7; }
 @media (max-width: 1180px) { .wc-item { flex-basis: calc((100% - 2 * var(--g)) / 3); } }

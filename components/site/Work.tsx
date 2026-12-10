@@ -5,6 +5,9 @@ import Image from 'next/image'
 import { projects } from '@/lib/site-content'
 import { Reveal, ScrollHint, STEP_VH, useStickyProgress } from './ui'
 
+/** "https://www.sitio.com/" -> "sitio.com" */
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+
 /** Toda la tarjeta es un enlace al sitio real cuando el proyecto tiene `url`; si no, es una tarjeta normal. */
 function CardLink({ url, className, children }: { url?: string; className: string; children: ReactNode }) {
   return url ? (
@@ -24,13 +27,19 @@ type Project = (typeof projects)[number]
  * Todas llevan el botón "Ver sitio"; mientras un proyecto no tenga `url` el botón se ve igual pero no abre nada.
  */
 function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: boolean }) {
+  // "Ver sitio" + el dominio (solo si ya hay enlace; no se inventa ninguno)
+  const label = (
+    <>
+      Ver sitio{x.url && <span className="wg-host mono">{host(x.url)}</span>}
+    </>
+  )
   const cta =
     x.url && stack ? (
       <a className="wg-cta" href={x.url} target="_blank" rel="noopener noreferrer">
-        Ver sitio
+        {label}
       </a>
     ) : (
-      <span className="wg-cta">Ver sitio</span>
+      <span className="wg-cta">{label}</span>
     )
 
   const inner = (
