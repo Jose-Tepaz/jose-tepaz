@@ -916,7 +916,13 @@ html { scroll-snap-type: y proximity; }
 .wc-track { --g: clamp(14px, 1.6vw, 24px); list-style: none; display: flex; gap: var(--g); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
   padding: 14px var(--gutter) 10px; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .wc-track::-webkit-scrollbar { display: none; }
-.wc-item { flex: 0 0 calc((100% - 3 * var(--g)) / 4); min-width: 0; display: flex; scroll-snap-align: start; }
+@media (min-width: 901px) {
+  .wc-track { cursor: grab; }
+  .wc-track.is-anim { scroll-snap-type: none; }
+  .wc-track.is-drag { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+  .wc-track.is-drag a { pointer-events: none; }
+}
+.wc-item { flex: 0 0 calc((100% - 2 * var(--g)) / 2.35); min-width: 0; display: flex; scroll-snap-align: start; }
 .wg-card { flex: 1; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; color: inherit; border-radius: 22px; background: color-mix(in srgb, #fff 5%, #0e1218); border: 1px solid color-mix(in srgb, #fff 14%, transparent);
   transition: transform .5s cubic-bezier(.22, 1, .36, 1), border-color .35s, background .35s; }
 a.wg-card:hover, a.wg-card:focus-visible { transform: translateY(-8px); border-color: var(--blue); background: color-mix(in srgb, #fff 8%, #0e1218); }
@@ -935,6 +941,6 @@ a.wg-card:hover .wg-img, a.wg-card:focus-visible .wg-img { transform: scale(1.06
 .wg-host { font-weight: 400; font-size: .7rem; opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.wg-card:hover .wg-cta, a.wg-card:focus-visible .wg-cta { background: #fff; color: var(--ink); }
 .wg-cta--off { background: transparent; border: 1px solid color-mix(in srgb, #fff 22%, transparent); font-weight: 500; opacity: .7; }
-@media (max-width: 1180px) { .wc-item { flex-basis: calc((100% - 2 * var(--g)) / 3); } }
+@media (max-width: 1180px) { .wc-item { flex-basis: calc((100% - 1 * var(--g)) / 1.8); } }
 @media (max-width: 900px) { .wc-arrows { display: none; } .wc-item { flex-basis: min(46%, 340px); } }
 @media (max-width: 650px) { .wc-item { flex-basis: 80%; } }

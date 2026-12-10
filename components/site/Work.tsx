@@ -108,14 +108,122 @@ export default function Work() {
     }
   }, [])
 
-  // las flechas avanzan de a dos tarjetas
+  // posición (scrollLeft) donde cada tarjeta queda alineada con el borde izquierdo
+  const lefts = () => {
+    const el = track.current
+    if (!el) return []
+    const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0
+    const base = el.getBoundingClientRect().left
+    return Array.from(el.querySelectorAll(':scope > li')).map((li) => li.getBoundingClientRect().left - base + el.scrollLeft - pad)
+  }
+  const nearest = () => {
+    const el = track.current
+    const l = lefts()
+    let k = 0
+    l.forEach((x, n) => {
+      if (Math.abs(x - (el?.scrollLeft ?? 0)) < Math.abs(l[k] - (el?.scrollLeft ?? 0))) k = n
+    })
+    return k
+  }
+  const anim = useRef(0)
+  const goTo = (k: number) => {
+    const el = track.current
+    const l = lefts()
+    if (!el || !l.length) return
+    const max = el.scrollWidth - el.clientWidth
+    const to = Math.min(max, Math.max(0, l[Math.min(l.length - 1, Math.max(0, k))]))
+    // animación propia (suave y algo lenta): con el ajuste automático (scroll-snap) activo el navegador la cortaría
+    cancelAnimationFrame(anim.current)
+    const from = el.scrollLeft
+    const dist = to - from
+    if (Math.abs(dist) < 2) return
+    const dur = Math.min(1100, 600 + Math.abs(dist) * 0.25)
+    const t0 = performance.now()
+    el.classList.add('is-anim')
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / dur)
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2   // easeInOutCubic
+      el.scrollLeft = from + dist * e
+      if (t < 1) anim.current = requestAnimationFrame(step)
+      else el.classList.remove('is-anim')
+    }
+    anim.current = requestAnimationFrame(step)
+  }
+
+  // las flechas avanzan de a una tarjeta
+  const lastTouch = useRef(0)   // cuándo hubo la última interacción manual (el avance automático espera un rato)
   const go = (dir: 1 | -1) => {
+    lastTouch.current = Date.now()
+    goTo(nearest() + dir)
+  }
+
+  // Avance automático, de una en una y sin prisa. Se detiene con el cursor encima, al arrastrar, fuera de pantalla o con "reducir movimiento".
+  const hover = useRef(false)
+  const dragging = useRef(false)
+  const visible = useRef(false)
+  useEffect(() => {
     const el = track.current
     if (!el) return
-    const first = el.querySelector('li')
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 16
-    const step = first ? first.getBoundingClientRect().width + gap : el.clientWidth * 0.8
-    el.scrollBy({ left: dir * step * 2, behavior: 'smooth' })
+    const io = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const id = window.setInterval(() => {
+      if (reduce || !window.matchMedia('(min-width: 901px)').matches) return
+      if (!visible.current || hover.current || dragging.current || Date.now() - lastTouch.current < 6000) return
+      const max = el.scrollWidth - el.clientWidth
+      if (el.scrollLeft >= max - 4) goTo(0)   // al llegar al final, vuelve al inicio
+      else goTo(nearest() + 1)
+    }, 4800)
+    return () => {
+      io.disconnect()
+      window.clearInterval(id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Arrastrar con el mouse (la "manita"): al soltar, se ajusta a la tarjeta más cercana. En pantallas táctiles se usa el desplazamiento nativo.
+  const drag = useRef({ on: false, x: 0, left: 0, start: 0, moved: false })
+  const onDown = (e: React.PointerEvent<HTMLUListElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !track.current) return
+    cancelAnimationFrame(anim.current)
+    track.current.classList.remove('is-anim')
+    drag.current = { on: true, x: e.clientX, left: track.current.scrollLeft, start: nearest(), moved: false }
+    lastTouch.current = Date.now()
+  }
+  const onMove = (e: React.PointerEvent<HTMLUListElement>) => {
+    const d = drag.current
+    const el = track.current
+    if (!d.on || !el) return
+    const dx = e.clientX - d.x
+    if (!d.moved && Math.abs(dx) > 5) {
+      d.moved = true
+      dragging.current = true
+      el.classList.add('is-drag')
+      el.setPointerCapture(e.pointerId)
+    }
+    if (d.moved) el.scrollLeft = d.left - dx
+  }
+  const onUp = (e: React.PointerEvent<HTMLUListElement>) => {
+    const d = drag.current
+    const el = track.current
+    if (!d.on || !el) return
+    d.on = false
+    if (d.moved) {
+      el.classList.remove('is-drag')
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
+      const dx = e.clientX - d.x
+      // un arrastre corto pero decidido avanza (o retrocede) una tarjeta; si no, se ajusta a la más cercana
+      goTo(Math.abs(dx) > 60 ? d.start + (dx < 0 ? 1 : -1) : nearest())
+      lastTouch.current = Date.now()
+      window.setTimeout(() => (dragging.current = false), 50)
+    }
+  }
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (drag.current.moved) {
+      e.preventDefault()
+      e.stopPropagation()
+      drag.current.moved = false
+    }
   }
 
   return (
@@ -153,7 +261,19 @@ export default function Work() {
           </div>
         </div>
 
-        <ul className="wc-track" ref={track} aria-label="Proyectos">
+        <ul
+          className="wc-track"
+          ref={track}
+          aria-label="Proyectos"
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onClickCapture={onClickCapture}
+          onDragStart={(e) => e.preventDefault()}
+          onMouseEnter={() => (hover.current = true)}
+          onMouseLeave={() => (hover.current = false)}
+        >
           {projects.map((x, i) => (
             <li key={x.name} className="wc-item">
               <ProjectCard x={x} i={i} />
