@@ -75,7 +75,7 @@ export const projects = [
     description:
       'Sitio de una agencia de seguros en Estados Unidos que presenta sus contratos con más de 130 aseguradoras, su sistema de gestión y el soporte para sus agentes.',
     tags: ['Sitio web', 'Seguros'],
-    image: '/images/projects/epicare-portada.jpg',
+    image: '/images/projects/epicare-mockup.jpg',
     url: 'https://epicareinsurance.com',
   },
   {
@@ -84,7 +84,7 @@ export const projects = [
     description:
       'Sitio de una inmobiliaria de la Costa del Sol y Andalucía: propiedades destacadas, búsqueda por ubicación y precio, y contacto directo con sus agentes.',
     tags: ['Sitio web', 'Inmobiliaria'],
-    image: '/images/projects/baruch.jpg',
+    image: '/images/projects/baruch-mockup.jpg',
     url: 'https://www.baruchrealestate.com',
   },
   {
@@ -93,7 +93,7 @@ export const projects = [
     description:
       'Sitio de una empresa de transformación digital que presenta sus servicios: software a la medida, desarrollo web y desarrollo móvil.',
     tags: ['Sitio web', 'Tecnología'],
-    image: '/images/projects/teknergy.jpg',
+    image: '/images/projects/teknergy-mockup.jpg',
     url: 'https://teknergy.com',
   },
 ]
