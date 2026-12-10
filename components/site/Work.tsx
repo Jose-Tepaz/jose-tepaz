@@ -19,6 +19,65 @@ function CardLink({ url, className, children }: { url?: string; className: strin
   )
 }
 
+type Project = (typeof projects)[number]
+
+/**
+ * Tarjeta de proyecto. El MISMO diseño se usa en escritorio (galería, toda la tarjeta es un enlace) y en móvil (pila de tarjetas:
+ * ahí solo el botón es el enlace, para no abrir un sitio por error al tocar el borde de una tarjeta cubierta).
+ */
+function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: boolean }) {
+  const cta = x.url ? (
+    stack ? (
+      <a className="wg-cta" href={x.url} target="_blank" rel="noopener noreferrer">
+        Ver sitio <span className="wg-host mono">{host(x.url)}</span>
+      </a>
+    ) : (
+      <span className="wg-cta">
+        Ver sitio <span className="wg-host mono">{host(x.url)}</span>
+      </span>
+    )
+  ) : (
+    <span className="wg-cta wg-cta--off">Plataforma interna</span>
+  )
+
+  const inner = (
+    <>
+      <div className="wg-shot">
+        <Image
+          src={x.image}
+          alt={`Proyecto ${x.name}`}
+          fill
+          sizes={stack ? '(max-width: 900px) 92vw, 1px' : '(min-width: 1181px) 24vw, 46vw'}
+          className="wg-img"
+        />
+      </div>
+      <div className="wg-body">
+        <span className="mono wg-n">
+          {String(i + 1).padStart(2, '0')} · {x.category}
+        </span>
+        <h3 className="wg-name">{x.name}</h3>
+        <p className="wg-text">{x.description}</p>
+        <ul className="chips">
+          {x.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        {cta}
+      </div>
+    </>
+  )
+
+  return stack ? (
+    <article className="wg-card work-card" style={{ '--i': i } as CSSProperties}>
+      {inner}
+    </article>
+  ) : (
+    <CardLink url={x.url} className="wg-card">
+      {inner}
+    </CardLink>
+  )
+}
+
 /**
  * Trabajo selecto.
  * - Escritorio: galería con los 4 proyectos a la vista; cada tarjeta lleva al sitio real (ver .wg-* en site.css).
@@ -55,36 +114,7 @@ export default function Work() {
           <ol className="wg-grid">
             {projects.map((x, i) => (
               <Reveal as="li" key={x.name} delay={i * 0.08} className="wg-item">
-                <CardLink url={x.url} className="wg-card">
-                  <div className="wg-shot">
-                    <Image
-                      src={x.image}
-                      alt={`Proyecto ${x.name}`}
-                      fill
-                      sizes="(min-width: 1181px) 24vw, 46vw"
-                      className="wg-img"
-                    />
-                  </div>
-                  <div className="wg-body">
-                    <span className="mono wg-n">
-                      {String(i + 1).padStart(2, '0')} · {x.category}
-                    </span>
-                    <h3 className="wg-name">{x.name}</h3>
-                    <p className="wg-text">{x.description}</p>
-                    <ul className="chips">
-                      {x.tags.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                    {x.url ? (
-                      <span className="wg-cta">
-                        Ver sitio <span className="wg-host mono">{host(x.url)}</span>
-                      </span>
-                    ) : (
-                      <span className="wg-cta wg-cta--off">Plataforma interna</span>
-                    )}
-                  </div>
-                </CardLink>
+                <ProjectCard x={x} i={i} />
               </Reveal>
             ))}
           </ol>
@@ -104,26 +134,7 @@ export default function Work() {
 
             <div className="work-stack">
               {projects.map((x, i) => (
-                <article key={x.name} className="work-card" style={{ '--i': i } as CSSProperties}>
-                  <div className="work-card-shot">
-                    <Image src={x.image} alt={`Proyecto ${x.name}`} fill sizes="(max-width: 900px) 90vw, 1px" className="work-card-img" />
-                  </div>
-                  <h2 className="display work-card-title">{x.name}</h2>
-                  <p className="work-meta">{x.category}</p>
-                  <p className="work-text">{x.description}</p>
-                  <div className="work-actions">
-                    <ul className="chips">
-                      {x.tags.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                    {x.url && (
-                      <a className="btn btn-blue work-link" href={x.url} target="_blank" rel="noopener noreferrer">
-                        Ver sitio
-                      </a>
-                    )}
-                  </div>
-                </article>
+                <ProjectCard key={x.name} x={x} i={i} stack />
               ))}
             </div>
           </div>
