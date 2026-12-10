@@ -1,29 +1,35 @@
 'use client'
 
-import { useRef } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import Image from 'next/image'
 import { projects } from '@/lib/site-content'
-import { ScrollHint, STEP_VH, useStickyProgress } from './ui'
+import { Reveal, ScrollHint, STEP_VH, useStickyProgress } from './ui'
 
+/** "https://www.sitio.com/" -> "sitio.com" */
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+
+/** Toda la tarjeta es un enlace al sitio real cuando el proyecto tiene `url`; si no, es una tarjeta normal. */
+function CardLink({ url, className, children }: { url?: string; className: string; children: ReactNode }) {
+  return url ? (
+    <a className={className} href={url} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ) : (
+    <div className={className}>{children}</div>
+  )
+}
+
+/**
+ * Trabajo selecto.
+ * - Escritorio: galería con los 4 proyectos a la vista; cada tarjeta lleva al sitio real (ver .wg-* en site.css).
+ * - Móvil: la sección se queda fija y las tarjetas se apilan, cada una sube tapando a la anterior (ver mobile.css).
+ */
 export default function Work() {
-  const { ref, active, goTo, ready } = useStickyProgress(projects.length, false, true)
-  const p = projects[active]
-  const tilt = useRef<HTMLDivElement>(null)
-
-  // El mockup se inclina un poco siguiendo el cursor dentro del panel
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = tilt.current
-    if (!el || e.pointerType !== 'mouse') return
-    const r = e.currentTarget.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    el.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`)
-    el.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`)
-  }
-  const onLeave = () => {
-    tilt.current?.style.setProperty('--ry', '0deg')
-    tilt.current?.style.setProperty('--rx', '0deg')
-  }
+  // progreso continuo del scroll: solo lo usa la pila de tarjetas del móvil
+  const { ref, active, ready, progress } = useStickyProgress(projects.length, true)
+  // posición de la pila (0 a n-1), igual que en "Mi proceso"; la tarjeta "actual" es la que ya subió más de la mitad
+  const pos = Math.min(projects.length - 1, Math.max(0, progress * projects.length - 0.5))
+  const mActive = Math.min(projects.length - 1, Math.round(pos))
 
   return (
     <section
@@ -31,76 +37,94 @@ export default function Work() {
       data-theme="dark"
       data-section="trabajo"
       ref={ref}
-      className={`sec sec-dark sticky-sec${ready ? '' : ' no-anim'}`}
-      style={{ height: `${projects.length * STEP_VH + 100}vh` }}
+      className={`sec sec-dark sticky-sec work-sec${ready ? '' : ' no-anim'}`}
+      style={{ '--n': projects.length, '--step': STEP_VH, '--pos': pos } as CSSProperties}
     >
-      <div className="sticky-in work-in">
-        <div className="work-panel" onPointerMove={onMove} onPointerLeave={onLeave}>
-          {projects.map((x, i) => (
-            <div key={x.name} className={`work-bg ${i === active ? 'is-on' : ''}`} aria-hidden="true">
-              <Image src={x.image} alt="" fill sizes="320px" quality={40} className="work-img" priority={i === 0} />
-            </div>
-          ))}
+      {/* ---------- Escritorio: galería ---------- */}
+      <div className="work-gallery">
+        <div className="wrap">
+          <header className="wg-head">
+            <Reveal as="h2" className="display big wg-title">
+              Proyectos que <span className="blue">llegaron a producción</span>
+            </Reveal>
+            <Reveal as="p" className="lead" delay={0.1}>
+              Software real, en producción y usado por personas reales. Toca un proyecto para ver lo que construí.
+            </Reveal>
+          </header>
 
+          <ol className="wg-grid">
+            {projects.map((x, i) => (
+              <Reveal as="li" key={x.name} delay={i * 0.08} className="wg-item">
+                <CardLink url={x.url} className="wg-card">
+                  <div className="wg-shot">
+                    <Image
+                      src={x.image}
+                      alt={`Proyecto ${x.name}`}
+                      fill
+                      sizes="(min-width: 1181px) 24vw, 46vw"
+                      className="wg-img"
+                    />
+                  </div>
+                  <div className="wg-body">
+                    <span className="mono wg-n">
+                      {String(i + 1).padStart(2, '0')} · {x.category}
+                    </span>
+                    <h3 className="wg-name">{x.name}</h3>
+                    <p className="wg-text">{x.description}</p>
+                    <ul className="chips">
+                      {x.tags.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                    {x.url ? (
+                      <span className="wg-cta">
+                        Ver sitio <span className="wg-host mono">{host(x.url)}</span>
+                      </span>
+                    ) : (
+                      <span className="wg-cta wg-cta--off">Plataforma interna</span>
+                    )}
+                  </div>
+                </CardLink>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      {/* ---------- Móvil: tarjetas apiladas ---------- */}
+      <div className="sticky-in work-in work-mobile">
+        <div className="work-panel">
           <div className="work-grid">
             <div className="work-top">
-              <span>
-                (03) Trabajo selecto<span className="work-top-long"> · Proyectos que llegaron a producción</span>
-              </span>
-              <span className="mono">
-                {String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+              <span>(03) Trabajo selecto</span>
+              <span className="mono work-count--m">
+                {String(mActive + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
               </span>
             </div>
 
-            <div className="work-info">
-              <ol className="work-nav">
-                {projects.map((x, i) => (
-                  <li key={x.name}>
-                    <button type="button" className={i === active ? 'is-on' : ''} onClick={() => goTo(i)}>
-                      <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-                      {x.name}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="work-copy" key={p.name}>
-                <h2 className="display work-title">{p.name}</h2>
-                <p className="work-meta">{p.category}</p>
-                <p className="work-text">{p.description}</p>
-                <div className="work-actions">
-                  <ul className="chips">
-                    {p.tags.map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ul>
-                  {p.url && (
-                    <a className="btn btn-blue work-link" href={p.url} target="_blank" rel="noopener noreferrer">
-                      Ver sitio
-                    </a>
-                  )}
-                </div>
-                <p className="work-also">En producción y usado por personas reales.</p>
-              </div>
-            </div>
-
-            <div className="work-stage" aria-hidden="true">
-              <div className="work-tilt" ref={tilt}>
-                <div className="work-float">
-                  {projects.map((x, i) => (
-                    <figure key={x.name} className={`work-shot ${i === active ? 'is-on' : ''}`}>
-                      <Image
-                        src={x.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 900px) 55vw, 92vw"
-                        className="work-shot-img"
-                        priority={i === 0}
-                      />
-                    </figure>
-                  ))}
-                </div>
-              </div>
+            <div className="work-stack">
+              {projects.map((x, i) => (
+                <article key={x.name} className="work-card" style={{ '--i': i } as CSSProperties}>
+                  <div className="work-card-shot">
+                    <Image src={x.image} alt={`Proyecto ${x.name}`} fill sizes="(max-width: 900px) 90vw, 1px" className="work-card-img" />
+                  </div>
+                  <h2 className="display work-card-title">{x.name}</h2>
+                  <p className="work-meta">{x.category}</p>
+                  <p className="work-text">{x.description}</p>
+                  <div className="work-actions">
+                    <ul className="chips">
+                      {x.tags.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                    {x.url && (
+                      <a className="btn btn-blue work-link" href={x.url} target="_blank" rel="noopener noreferrer">
+                        Ver sitio
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>

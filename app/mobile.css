@@ -147,53 +147,52 @@
 
 }
 
-/* ---------- Trabajo selecto (móvil): misma vista que en escritorio ----------
-   Encabezado con contador, lista de proyectos (se toca para elegir), imagen grande COMPLETA y, abajo, la información con el botón
-   "Ver sitio". Al hacer scroll los proyectos cambian uno por uno, igual que en escritorio. */
+/* ---------- Trabajo selecto: en móvil se usa la sección fija (se oculta la galería de escritorio) ---------- */
 @media (max-width: 900px) {
-  .sticky-in.work-in { justify-content: center; }
-  .work-panel { flex: 0 1 auto; min-height: 0; }
-  .work-grid { flex: 0 1 auto; display: flex; flex-direction: column; gap: 0; padding: 18px 16px 20px; }
-  .work-info { display: contents; }   /* la lista y la información pasan a ser hijos directos del panel para poder ordenarlos */
-  .work-top { order: 0; font-size: .78rem; }
-  .work-nav { order: 1; display: grid; margin: 12px 0 14px; }
-  .work-nav button { padding: 7px 0; font-size: .95rem; }
-  .work-stage { order: 2; flex: none; width: 100%; aspect-ratio: auto; align-self: stretch; min-height: 96px;
-    /* altura explícita (sin aspect-ratio + max-height, que falla en Safari): proporción 1168/880 = .7534; 72px = márgenes */
-    height: min(calc((100vw - 72px) * .7534), calc(100svh - 595px)); }
-  .work-shot { background: rgba(0, 0, 0, .3); }
-  .work-shot-img { object-fit: contain; }
-  .work-copy { order: 3; margin-top: 16px; }
-  .work-title { font-size: 2.1rem; margin: 0 0 6px; }
-  .work-meta { margin-bottom: 8px; }
-  .work-text { font-size: .92rem; line-height: 1.4; margin-bottom: 12px; }
+  .work-gallery { display: none; }
+  .sticky-in.work-in.work-mobile { display: flex; }
+  .work-sec { height: calc(var(--n, 4) * var(--step, 50) * 1vh + 100vh); }
   .work-actions { gap: 8px 10px; }
   .work-actions .chips { gap: 6px; }
   .work-actions .chips li { padding: 5px 11px; font-size: .75rem; }
   .work-link { padding: 9px 18px; font-size: .8rem; }
-  .work-also { display: none; }
 }
 
-/* Trabajo selecto en teléfonos bajos (≈ 700px de alto o menos): lista y texto algo más compactos; la categoría se oculta (ya la dice el nombre) */
-@media (max-width: 900px) and (max-height: 700px) {
-  .work-grid { padding: 14px 14px 16px; }
-  .work-meta { display: none; }
-  .work-nav { margin: 8px 0 10px; }
-  .work-nav button { padding: 5px 0; font-size: .9rem; }
-  .work-stage { height: min(calc((100vw - 72px) * .7534), calc(100svh - 520px)); }
-  .work-copy { margin-top: 12px; }
-  .work-title { font-size: 1.8rem; margin-bottom: 4px; }
-  .work-text { font-size: .86rem; line-height: 1.32; margin-bottom: 10px; }
-}
-
-/* Trabajo selecto en teléfonos muy bajos (≈ 600px de alto o menos, p. ej. 320x568): la descripción se recorta a 3 líneas */
-@media (max-width: 900px) and (max-height: 600px) {
-  .work-grid { padding: 12px 12px 14px; }
-  .work-nav button { padding: 4px 0; font-size: .86rem; }
-  .work-stage { min-height: 80px; height: min(calc((100vw - 72px) * .7534), calc(100svh - 500px)); }
-  .work-copy { margin-top: 10px; }
-  .work-title { font-size: 1.6rem; }
-  .work-text { font-size: .82rem; margin-bottom: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* ---------- Trabajo selecto (móvil): tarjetas de proyecto apiladas ----------
+   Cada proyecto es una tarjeta con su imagen COMPLETA (sin recortar) y su texto. Al hacer scroll cada tarjeta sube y tapa a la
+   anterior, igual que en "Mi proceso". --pos (0 a 3) lo calcula Work.tsx con el progreso del scroll; --i es el número de la tarjeta. */
+@media (max-width: 900px) {
+  .work-count--d, .work-info, .work-stage, .work-bg { display: none; }
+  .work-count--m { display: inline; }
+  /* El panel mide lo que mide su contenido (no se estira de más: antes sobraba mucho espacio vacío en cada tarjeta) y se centra
+     en la pantalla; si no cabe, se encoge y la imagen cede alto. */
+  .sticky-in.work-in { justify-content: center; }
+  .work-panel { flex: 0 1 auto; min-height: 0; background: #0b0e13; }
+  .work-panel::after { display: none; }
+  .work-grid { flex: 1 1 auto; min-height: 0; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; padding: 20px 18px 22px; }
+  /* Todas las tarjetas ocupan la MISMA celda: la pila mide lo que la tarjeta más alta. las cubiertas asoman por arriba. */
+  .work-stack { display: grid; position: relative; min-height: 0; margin-top: 58px; }   /* 58 = 30px que asoman las cubiertas + 28px de aire bajo el encabezado */
+  .work-card {
+    --t: clamp(0, calc(var(--pos, 0) - var(--i, 0) + 1), 1);   /* 0 = abajo (fuera), 1 = ya subió */
+    --d: clamp(0, calc(var(--pos, 0) - var(--i, 0)), 3);        /* cuántas tarjetas la cubren */
+    grid-area: 1 / 1; position: relative; z-index: calc(var(--i, 0) + 1); min-height: 0;
+    display: flex; flex-direction: column; padding: 14px; overflow: hidden;
+    background: color-mix(in srgb, #fff 7%, #11151c);
+    border: 1px solid rgba(255, 255, 255, .13); border-radius: 20px;
+    transform-origin: 50% 0;
+    transform: translate3d(0, calc((1 - var(--t)) * 112% - var(--d) * 10px), 0) scale(calc(1 - var(--d) * .04));
+    filter: brightness(calc(1 - var(--d) * .2));
+    will-change: transform;
+  }
+  /* La imagen mide su proporción natural 1168/880 (.7534) por altura explícita (sin aspect-ratio + max-height, que falla en Safari)
+     y solo se encoge si la pantalla es baja. 104px = márgenes de página + paddings. object-fit: contain: la imagen se ve
+     ENTERA; si la pantalla es baja sobran franjas a los lados en vez de recortar. */
+  .work-card-shot { position: relative; flex: 0 1 auto; height: calc((100vw - 104px) * .7534); min-height: 110px; width: 100%; border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .28); }
+  .work-card-img { object-fit: contain; }
+  .work-card-title { font-size: 2.1rem; margin: 26px 0 4px; }   /* aire entre la imagen y el título */
+  .work-card .work-meta { margin-bottom: 8px; }
+  .work-card .work-text { font-size: .95rem; line-height: 1.4; margin-bottom: 12px; }
+  .work-card .chips { margin-top: 4px; }
 }
 
 /* ---------- "El problema" (móvil): tarjetas en carrusel horizontal ----------
@@ -211,6 +210,16 @@
   .problem-grid .problem-card.rv { transform: none; }
 }
 
+/* Teléfonos bajos (≈ 700px de alto o menos): texto algo más compacto para que la tarjeta entre completa */
+@media (max-width: 900px) and (max-height: 700px) {
+  .work-card { padding: 12px; }
+  .work-card-shot { min-height: 96px; }
+  .work-card-title { font-size: 1.75rem; margin: 18px 0 2px; }
+  .work-card .work-meta { margin-bottom: 6px; font-size: .7rem; }
+  .work-card .work-text { font-size: .86rem; line-height: 1.32; margin-bottom: 8px; }
+  .work-stack { margin-top: 50px; }   /* 30px que asoman + 20px de aire */
+}
+
 /* ---------- "Cómo puedo ayudarte" (móvil): tarjetas en carrusel horizontal, igual que "El problema" ----------
    Cada tarjeta ocupa ~80% del ancho para que la siguiente se asome por la derecha. En tablet (651–900px) siguen apiladas al 100%. */
 @media (max-width: 650px) {
@@ -222,4 +231,14 @@
   }
   #servicios .services-body::-webkit-scrollbar { display: none; }
   #servicios .svc, #servicios .svc.is-active { flex: 0 0 80%; width: auto; scroll-snap-align: start; }
+}
+
+/* Teléfonos muy bajos (≈ 600px de alto o menos, p. ej. 320x568): menos aire sobre la pila y tarjeta más compacta para que el texto no se corte */
+@media (max-width: 900px) and (max-height: 600px) {
+  .work-stack { margin-top: 42px; }
+  .work-card { padding: 10px; }
+  .work-card-shot { min-height: 84px; }
+  .work-card-title { margin-top: 14px; font-size: 1.6rem; }
+  .work-card .work-meta { display: none; }   /* la categoría se oculta para que el botón "Ver sitio" tenga sitio */
+  .work-card .work-text { font-size: .82rem; line-height: 1.3; margin-bottom: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 }
