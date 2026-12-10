@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import Image from 'next/image'
 import { projects } from '@/lib/site-content'
-import { Reveal, ScrollHint, STEP_VH, useStickyProgress } from './ui'
+import { Reveal, ScrollHint, useStickyProgress } from './ui'
 
 /** "https://www.sitio.com/" -> "sitio.com" */
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -89,7 +89,11 @@ export default function Work() {
   // progreso continuo del scroll: solo lo usa la pila de tarjetas del móvil
   const { ref, active, progress } = useStickyProgress(projects.length, true)
   // posición de la pila (0 a n-1), igual que en "Mi proceso"; la tarjeta "actual" es la que ya subió más de la mitad
-  const pos = Math.min(projects.length - 1, Math.max(0, progress * projects.length - 0.5))
+  // La tarjeta se queda quieta (se puede leer) y solo cambia en un tramo corto del scroll: pos "escalonado".
+  const raw = Math.min(projects.length - 1, Math.max(0, progress * projects.length - 0.5))
+  const base = Math.min(projects.length - 2, Math.floor(raw))
+  const t = Math.min(1, Math.max(0, (raw - base - 0.5) / 0.35))
+  const pos = projects.length > 1 ? base + t * t * (3 - 2 * t) : 0
   const mActive = Math.min(projects.length - 1, Math.round(pos))
 
   const track = useRef<HTMLUListElement>(null)
@@ -125,7 +129,7 @@ export default function Work() {
       data-section="trabajo"
       ref={ref}
       className="sec sec-dark sticky-sec work-sec"
-      style={{ '--n': projects.length, '--step': STEP_VH, '--pos': pos } as CSSProperties}
+      style={{ '--n': projects.length, '--step': 100, '--pos': pos } as CSSProperties}
     >
       {/* ---------- Escritorio: slide horizontal ---------- */}
       <div className="work-gallery">
