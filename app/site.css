@@ -887,8 +887,6 @@ html { scroll-snap-type: y proximity; }
 
 @media (max-width: 340px) { .jn-bottom .jn-cta { margin-left: 5px; } .jn-bottom a:not(.jn-cta) { padding-inline: 8px; } }
 
-/* Trabajo selecto: la pila de tarjetas y el contador móvil solo existen en móvil (ver mobile.css) */
-.work-stack, .work-count--m { display: none; }
 
 /* Rótulo "Cómo puedo ayudarte": su contenedor solo existe en móvil/tablet (fuera del carrusel, arriba de las tarjetas) */
 .services-intro-wrap { display: none; }
@@ -896,3 +894,7 @@ html { scroll-snap-type: y proximity; }
   .services-intro-wrap { display: block; }
   #servicios .services-intro { margin: 0 0 16px; }
 }
+
+/* Trabajo selecto: etiquetas y botón "Ver sitio" en una misma fila (se parte en dos si no caben) */
+.work-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.work-link { padding: 10px 22px; font-size: .85rem; }

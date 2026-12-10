@@ -42,6 +42,7 @@ export const projects = [
       'Un marketplace para cotizar, comparar y contratar seguros en línea en Estados Unidos, en pocos pasos.',
     tags: ['Marketplace', 'Seguros'],
     image: '/images/projects/eppigo-4.png',
+    url: 'https://epicareinsurance.com',
   },
   {
     name: 'Winkelman',
@@ -50,6 +51,7 @@ export const projects = [
       'Un sitio renovado que explica con claridad los servicios de ingeniería civil y topografía de Winkelman y le facilita a sus clientes en Estados Unidos ponerse en contacto.',
     tags: ['Diseño web', 'Desarrollo'],
     image: '/images/projects/winkelman-1.png',
+    url: 'https://www.baruchrealestate.com',
   },
   {
     name: 'GoAMS',
@@ -58,6 +60,7 @@ export const projects = [
       'Una plataforma para agencias y agentes de seguros: pólizas, clientes, citas y comisiones en un solo panel.',
     tags: ['Web App', 'Seguros'],
     image: '/images/projects/go-ams.png',
+    url: 'https://teknergy.com',
   },
   {
     name: 'VSTCONTROL',
