@@ -883,6 +883,7 @@ p, li, dd, figcaption, blockquote, .hero-sub { text-wrap: pretty; }
 html { scroll-snap-type: y proximity; }
 /* En móvil IA es estática (tarjetas apiladas, no se fija): ahí no hay nada que centrar */
 @media (min-width: 901px) { #ia { scroll-snap-align: start; } }
+@media (max-width: 900px) { #trabajo { scroll-snap-align: start; } }   /* en móvil Trabajo se queda fija y se asienta centrada */
 
 @media (max-width: 340px) { .jn-bottom .jn-cta { margin-left: 5px; } .jn-bottom a:not(.jn-cta) { padding-inline: 8px; } }
 
@@ -899,7 +900,10 @@ html { scroll-snap-type: y proximity; }
 .work-link { padding: 10px 22px; font-size: .85rem; }
 
 /* ---------- Trabajo selecto: slide horizontal de proyectos ---------- */
-.work-sec { overflow: hidden; }
+/* Escritorio: slide horizontal (.work-gallery). Móvil/tablet: sección fija con tarjetas apiladas (.work-mobile, ver mobile.css). */
+.work-mobile, .work-stack, .work-count--m { display: none; }
+.work-sec { height: auto; overflow: visible; }
+.work-gallery { padding: var(--sec-py) 0; }
 .wc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: clamp(28px, 4vw, 56px); }
 .wc-head .eyebrow { margin-bottom: 16px; }
 .wc-title { max-width: 14em; }

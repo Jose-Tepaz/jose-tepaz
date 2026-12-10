@@ -58,7 +58,7 @@ export const projects = [
     description:
       'Una plataforma para agencias y agentes de seguros: pólizas, clientes, citas y comisiones en un solo panel.',
     tags: ['Web App', 'Seguros'],
-    image: '/images/projects/go-ams-portada.jpg',
+    image: '/images/projects/go-ams.png',
   },
   {
     name: 'VSTCONTROL',
@@ -75,7 +75,7 @@ export const projects = [
     description:
       'Sitio de una agencia de seguros en Estados Unidos que presenta sus contratos con más de 130 aseguradoras, su sistema de gestión y el soporte para sus agentes.',
     tags: ['Sitio web', 'Seguros'],
-    image: '/images/projects/epicare.jpg',
+    image: '/images/projects/epicare-portada.jpg',
     url: 'https://epicareinsurance.com',
   },
   {
