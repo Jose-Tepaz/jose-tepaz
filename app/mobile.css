@@ -202,3 +202,16 @@
   .work-card .work-text { font-size: .86rem; line-height: 1.32; margin-bottom: 8px; }
   .work-stack { margin-top: 30px; }
 }
+
+/* ---------- "Cómo puedo ayudarte" (móvil): tarjetas en carrusel horizontal, igual que "El problema" ----------
+   Cada tarjeta ocupa ~80% del ancho para que la siguiente se asome por la derecha. En tablet (651–900px) siguen apiladas al 100%. */
+@media (max-width: 650px) {
+  #servicios .services-body {
+    flex-direction: row; align-items: stretch; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    /* .services-body ya es un .wrap (ocupa todo el ancho con padding lateral): no hace falta margen negativo */
+    padding: 4px var(--gutter) 8px; scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  #servicios .services-body::-webkit-scrollbar { display: none; }
+  #servicios .svc, #servicios .svc.is-active { flex: 0 0 80%; width: auto; scroll-snap-align: start; }
+}
