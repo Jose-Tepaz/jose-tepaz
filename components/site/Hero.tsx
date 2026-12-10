@@ -41,8 +41,8 @@ export default function Hero() {
       <div className="hero-in">
       <div className="hero-copy">
         <h1 className="display">
-          <span className="line"><span>Convierto tu problema</span></span>
-          <span className="line"><span>de negocio en software</span></span>
+          <span className="line"><span>Del problema</span></span>
+          <span className="line"><span>al software</span></span>
           <span className="line"><span className="blue">que funciona.</span></span>
         </h1>
         <div className="hero-row">
