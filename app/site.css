@@ -889,3 +889,10 @@ html { scroll-snap-type: y proximity; }
 
 /* Trabajo selecto: la pila de tarjetas y el contador móvil solo existen en móvil (ver mobile.css) */
 .work-stack, .work-count--m { display: none; }
+
+/* Rótulo "Cómo puedo ayudarte": su contenedor solo existe en móvil/tablet (fuera del carrusel, arriba de las tarjetas) */
+.services-intro-wrap { display: none; }
+@media (max-width: 900px) {
+  .services-intro-wrap { display: block; }
+  #servicios .services-intro { margin: 0 0 16px; }
+}

@@ -18,9 +18,11 @@ export default function Services() {
       style={{ height: `${services.length * 80 + 20}vh` }}
     >
       <div className="sticky-in services-in">
-        <div className="wrap services-body">
-          {/* móvil: el rótulo va una sola vez sobre las tarjetas (en escritorio va dentro de cada servicio) */}
+        {/* móvil: el rótulo va una sola vez ARRIBA de las tarjetas, fuera del carrusel (en escritorio va dentro de cada servicio) */}
+        <div className="wrap services-intro-wrap">
           <p className="eyebrow services-intro">Cómo puedo ayudarte</p>
+        </div>
+        <div className="wrap services-body">
           {/* escritorio: solo el servicio activo en dos columnas · móvil: los 4 como tarjetas */}
           {services.map((s, i) => (
             <article key={s.title} className={`svc${i === active ? ' is-active' : ''}`}>
