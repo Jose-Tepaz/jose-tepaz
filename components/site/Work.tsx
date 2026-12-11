@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { projects } from '@/lib/site-content'
-import { Reveal, ScrollHint, useStickyProgress } from './ui'
+import { Reveal } from './ui'
 
 /** "https://www.sitio.com/" -> "sitio.com" */
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -15,7 +15,7 @@ type Project = (typeof projects)[number]
  * botón es el enlace, para no abrir un sitio por error al tocar el borde de una tarjeta cubierta).
  * Todas llevan el botón "Ver sitio"; mientras un proyecto no tenga `url` el botón se ve igual pero no abre nada.
  */
-function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: boolean }) {
+function ProjectCard({ x, i }: { x: Project; i: number }) {
   // "Ver sitio" + el dominio (solo si ya hay enlace; no se inventa ninguno)
   const label = (
     <>
@@ -38,9 +38,8 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
           src={x.image}
           alt={`Proyecto ${x.name}`}
           fill
-          sizes={stack ? '(max-width: 900px) 92vw, 1px' : '(min-width: 1181px) 24vw, 34vw'}
+          sizes="(min-width: 1181px) 24vw, (min-width: 651px) 46vw, 80vw"
           className="wg-img"
-          loading={stack ? 'eager' : undefined}   /* en el móvil todas se cargan desde el inicio: así no se traba al aparecer cada tarjeta */
         />
       </div>
       <div className="wg-body">
@@ -61,53 +60,20 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
 
   // La tarjeta ya no es un enlace: solo el botón "Ver sitio" abre el sitio (así arrastrar el slide nunca abre nada por error)
   return (
-    <article className={stack ? 'wg-card work-card' : 'wg-card'} style={stack ? ({ '--i': i } as CSSProperties) : undefined}>
+    <article className="wg-card">
       {inner}
     </article>
   )
 }
 
 /**
- * Trabajo selecto.
- * - Escritorio: slide horizontal con flechas; la tarjeta siguiente asoma (ver .wc-* en site.css).
- * - Móvil/tablet: la sección se queda fija y las tarjetas se apilan, cada una sube tapando a la anterior (ver mobile.css).
+ * Trabajo selecto: carrusel horizontal en todas las pantallas (ver .wc-* en site.css).
+ * - Escritorio: tarjetas grandes, arrastre con el mouse y avance automático.
+ * - Móvil/tablet: se desliza con el dedo; la siguiente tarjeta asoma por el lado.
  */
 export default function Work() {
-  // Contador (01/07): solo cambia al pasar de una tarjeta a otra.
-  const { ref } = useStickyProgress(projects.length, false)
-  const [mActive, setMActive] = useState(0)
-  // La posición de la pila (--pos) se escribe DIRECTO en el CSS en cada frame de scroll, sin pasar por React (así no se traba al subir).
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const n = projects.length
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const r = el.getBoundingClientRect()
-      const total = r.height - window.innerHeight
-      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0
-      // igual que "Mi proceso": la pila sigue el scroll de forma continua (una tarjeta cada tramo)
-      // la animación no arranca hasta que la sección ya está fija y centrada: los primeros ~0,85 de un tramo solo la asientan
-      const pos = Math.min(n - 1, Math.max(0, p * n - 0.85))
-      el.style.setProperty('--pos', String(pos))
-      setMActive(Math.round(pos))   // solo re-dibuja cuando cambia de tarjeta
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      cancelAnimationFrame(raf)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const track = useRef<HTMLUListElement>(null)
+  const [cur, setCur] = useState(0)   // tarjeta visible (para los puntos de abajo)
 
   // posición (scrollLeft) donde cada tarjeta queda alineada con el borde izquierdo
   const lefts = () => {
@@ -150,6 +116,15 @@ export default function Work() {
     }
     anim.current = requestAnimationFrame(step)
   }
+
+  useEffect(() => {
+    const el = track.current
+    if (!el) return
+    const onScroll = () => setCur(nearest())
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const lastTouch = useRef(0)   // cuándo hubo la última interacción manual (el avance automático espera un rato)
 
@@ -227,11 +202,8 @@ export default function Work() {
       id="trabajo"
       data-theme="dark"
       data-section="trabajo"
-      ref={ref}
-      className="sec sec-dark sticky-sec work-sec"
-      style={{ '--n': projects.length, '--step': 85 } as CSSProperties}
+      className="sec sec-dark work-sec"
     >
-      {/* ---------- Escritorio: slide horizontal ---------- */}
       <div className="work-gallery">
         <div className="wrap wc-head">
           <div>
@@ -264,28 +236,25 @@ export default function Work() {
             </li>
           ))}
         </ul>
-      </div>
 
-      {/* ---------- Móvil: tarjetas apiladas ---------- */}
-      <div className="sticky-in work-in work-mobile">
-        <div className="work-panel">
-          <div className="work-grid">
-            <div className="work-top">
-              <span>(03) Trabajo selecto</span>
-              <span className="mono work-count--m">
-                {String(mActive + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-              </span>
-            </div>
-
-            <div className="work-stack">
-              {projects.map((x, i) => (
-                <ProjectCard key={x.name} x={x} i={i} stack />
-              ))}
-            </div>
-          </div>
+        <div className="wc-dots" role="tablist" aria-label="Elegir proyecto">
+          {projects.map((x, i) => (
+            <button
+              key={x.name}
+              type="button"
+              role="tab"
+              aria-selected={cur === i}
+              aria-label={x.name}
+              className={cur === i ? 'is-on' : undefined}
+              onClick={() => {
+                lastTouch.current = Date.now()
+                goTo(i)
+              }}
+            />
+          ))}
         </div>
-        <ScrollHint show={mActive < projects.length - 1} />
       </div>
+
     </section>
   )
 }

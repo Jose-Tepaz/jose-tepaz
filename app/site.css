@@ -900,8 +900,7 @@ html { scroll-snap-type: y proximity; }
 .work-link { padding: 10px 22px; font-size: .85rem; }
 
 /* ---------- Trabajo selecto: slide horizontal de proyectos ---------- */
-/* Escritorio: slide horizontal (.work-gallery). Móvil/tablet: sección fija con tarjetas apiladas (.work-mobile, ver mobile.css). */
-.work-mobile, .work-stack, .work-count--m { display: none; }
+/* Trabajo: carrusel horizontal (.work-gallery) en todas las pantallas; los ajustes de móvil están en mobile.css. */
 .work-sec { height: auto; overflow: visible; }
 .work-gallery { padding: var(--sec-py) 0; }
 .wc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: clamp(28px, 4vw, 56px); }
@@ -926,7 +925,7 @@ html { scroll-snap-type: y proximity; }
   transition: transform .5s cubic-bezier(.22, 1, .36, 1), border-color .35s, background .35s; }
 @media (hover: hover) { .wc-track .wg-card:hover { transform: translateY(-8px); border-color: var(--blue); background: color-mix(in srgb, #fff 8%, #0e1218); } }   /* solo en escritorio: en el celular el "hover" se queda pegado y movía las tarjetas de la pila */
 a.wg-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.wg-shot { position: relative; aspect-ratio: 1168 / 880; overflow: hidden; background: #0b0e13; border-radius: 21px 21px 0 0; isolation: isolate; transform: translateZ(0); }   /* recorta bien las esquinas aunque la imagen se agrande al pasar el cursor */
+.wg-shot { flex: none; position: relative; aspect-ratio: 1168 / 880; overflow: hidden; background: #0b0e13; border-radius: 21px 21px 0 0; isolation: isolate; transform: translateZ(0); }   /* recorta bien las esquinas aunque la imagen se agrande al pasar el cursor */
 .wg-img { object-fit: cover; transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
 @media (hover: hover) { .wc-track .wg-card:hover .wg-img { transform: scale(1.06); } }
 .wg-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 22px; }
@@ -940,6 +939,11 @@ a.wg-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .wg-host { font-weight: 400; font-size: .7rem; opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.wg-cta:hover, a.wg-cta:focus-visible { background: #fff; color: var(--ink); }
 .wg-cta--off { background: transparent; border: 1px solid color-mix(in srgb, #fff 22%, transparent); font-weight: 500; opacity: .7; }
+/* Puntos para saber en qué proyecto vas (solo móvil/tablet; en escritorio hay avance automático y arrastre) */
+.wc-dots { display: none; justify-content: center; gap: 8px; padding-top: 14px; }
+.wc-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.28); cursor: pointer; transition: width .3s, background .3s; }
+.wc-dots button.is-on { width: 22px; background: var(--blue); }
+@media (max-width: 900px) { .wc-dots { display: flex; } }
 @media (max-width: 1180px) { .wc-item { flex-basis: calc((100% - 1 * var(--g)) / 1.8); } }
 @media (max-width: 900px) { .wc-arrows { display: none; } .wc-item { flex-basis: min(46%, 340px); } }
 @media (max-width: 650px) { .wc-item { flex-basis: 80%; } }

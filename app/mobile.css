@@ -147,42 +147,17 @@
 
 }
 
-/* ---------- Trabajo selecto (móvil): pila de tarjetas con el MISMO diseño que la galería de escritorio ----------
-   La sección se queda fija y cada tarjeta sube tapando a la anterior (como en "Mi proceso"). --pos (0 a 3) lo calcula Work.tsx con
-   el progreso del scroll; --i es el número de la tarjeta. El diseño de la tarjeta (.wg-*) está en site.css y es el mismo que en escritorio. */
+/* ---------- Trabajo selecto (móvil/tablet): carrusel horizontal ----------
+   Usa el mismo slide que escritorio (.wc-*, en site.css): se desliza con el dedo, ajusta tarjeta a tarjeta y la siguiente asoma por la derecha.
+   La foto se ve siempre entera (proporción 1168/880). */
 @media (max-width: 900px) {
-  .work-gallery { display: none; }
-  .sticky-in.work-in.work-mobile { display: flex; justify-content: center; }
-  .work-sec { height: calc(var(--n, 4) * var(--step, 50) * 1vh + 100vh); }
-  .work-panel { flex: 0 1 auto; min-height: 0; background: none; border-radius: 0; }
-  .work-panel::after { display: none; }
-  .work-grid { flex: 0 1 auto; display: flex; flex-direction: column; gap: 0; padding: 0; }
-  .work-top { font-size: .78rem; }
-  .work-count--m { display: inline; }
-  /* Todas las tarjetas ocupan la MISMA celda: la pila mide lo que la tarjeta más alta. 58px = 30 que asoman las cubiertas + 28 de aire. */
-  .work-stack { display: grid; position: relative; min-height: 0; margin-top: 58px; }
-  .work-card {
-    --t: clamp(0, calc(var(--pos, 0) - var(--i, 0) + 1), 1);   /* 0 = abajo (fuera), 1 = ya subió */
-    --d: clamp(0, calc(var(--pos, 0) - var(--i, 0)), 2);        /* cuántas tarjetas la cubren (máx. 2: asoman solo las 2 últimas) */
-    grid-area: 1 / 1; position: relative; z-index: calc(var(--i, 0) + 1); min-height: 0;
-    transform-origin: 50% 0;
-    transform: translate3d(0, calc((1 - var(--t)) * 112% - var(--d) * 12px), 0) scale(calc(1 - var(--d) * .04));
-    will-change: transform;
-    transition: none;   /* sigue el scroll al instante (la transición de la galería de escritorio haría que llegara con retraso) */
-  }
-  /* oscurece las tarjetas cubiertas con una capa (más barato que filter: brightness, que hacía trabarse el scroll) */
-  .work-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: calc(var(--d, 0) * .32); pointer-events: none; }
-  /* Imagen: alto explícito (sin aspect-ratio + max-height, que falla en Safari). 40px = márgenes de página; .7534 = 1168/880.
-     object-fit: contain: se ve ENTERA; si la pantalla es baja, sobran franjas oscuras a los lados en vez de recortar. */
-  /* La foto se ve SIEMPRE entera (proporción 1168/880, sin recortes ni franjas). Si la pantalla es baja, la tarjeta se hace un poco más angosta en vez de recortar la imagen. */
-  .work-card { width: min(100%, calc((100svh - 400px) / .7534)); justify-self: center; }
-  .work-card .wg-shot { aspect-ratio: 1168 / 880; height: auto; flex: none; }   /* flex: none: si el texto es largo, la foto NO se encoge (antes se recortaba) */
-  .work-card .wg-img { object-fit: cover; }
-  .work-card .wg-body { padding: 16px 18px 18px; gap: 8px; }
-  .work-card .wg-name { font-size: 1.9rem; }
-  .work-card .wg-text { font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .work-card .wg-body .chips { padding-top: 2px; }
-  .work-card .wg-cta { margin-top: 18px; }
+  .work-sec { height: auto; }
+  .work-gallery { padding: var(--m-pad) 0 max(var(--m-pad), var(--pill-clear)); }
+  .wc-head { margin-bottom: 24px; }
+  .wg-body { padding: 16px 18px 18px; gap: 8px; }
+  .wg-name { font-size: 1.7rem; }
+  .wg-text { font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .wg-cta { margin-top: 12px; white-space: nowrap; }   /* "Ver sitio" nunca se parte en dos líneas; el dominio se recorta con "…" */
 }
 
 /* ---------- "El problema" (móvil): tarjetas en carrusel horizontal ----------
@@ -202,11 +177,6 @@
 
 /* Teléfonos bajos (≈ 700px de alto o menos): tarjeta más compacta; la categoría se oculta */
 @media (max-width: 900px) and (max-height: 700px) {
-  .work-stack { margin-top: 50px; }
-  .work-card .wg-body { padding: 12px 16px 14px; gap: 6px; }
-  .work-card .wg-n { display: none; }
-  .work-card .wg-name { font-size: 1.6rem; }
-  .work-card .wg-text { font-size: .84rem; line-height: 1.32; }
 }
 
 /* ---------- "Cómo puedo ayudarte" (móvil): tarjetas en carrusel horizontal, igual que "El problema" ----------
@@ -220,12 +190,4 @@
   }
   #servicios .services-body::-webkit-scrollbar { display: none; }
   #servicios .svc, #servicios .svc.is-active { flex: 0 0 80%; width: auto; scroll-snap-align: start; }
-}
-/* Teléfonos muy bajos (≈ 600px de alto o menos, p. ej. 320x568): menos aire sobre la pila y la descripción se recorta */
-@media (max-width: 900px) and (max-height: 600px) {
-  .work-stack { margin-top: 42px; }
-  .work-card .wg-body { padding: 10px 14px 12px; }
-  .work-card .wg-name { font-size: 1.45rem; }
-  .work-card .wg-text { font-size: .8rem; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .work-card .wg-cta { padding: 8px 16px; margin-top: 10px; }
 }
