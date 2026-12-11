@@ -154,6 +154,8 @@
   .work-sec { height: auto; }
   .work-gallery { padding: var(--m-pad) 0 max(var(--m-pad), var(--pill-clear)); }
   .wc-head { margin-bottom: 24px; }
+  .wc-head > div { width: 100%; }
+  .wc-title, .wc-head .lead { max-width: none; text-wrap: wrap; }   /* sin "balance": el texto llena la línea completa en vez de partirse a la mitad */   /* título y descripción usan todo el ancho (respetando el padding de los lados) */
   .wg-body { padding: 16px 18px 18px; gap: 8px; }
   .wg-name { font-size: 1.7rem; }
   .wg-text { font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
