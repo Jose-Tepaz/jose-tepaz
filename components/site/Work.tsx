@@ -75,7 +75,6 @@ export default function Work() {
   // Contador (01/07): solo cambia al pasar de una tarjeta a otra.
   const { ref, active } = useStickyProgress(projects.length, false)
   // La posición de la pila (--pos) se escribe DIRECTO en el CSS en cada frame de scroll, sin pasar por React (así no se traba al subir).
-  // Cada tarjeta se queda quieta un rato (para leerla) y solo se mueve en el tramo central de su recorrido.
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -86,10 +85,9 @@ export default function Work() {
       const r = el.getBoundingClientRect()
       const total = r.height - window.innerHeight
       const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0
-      const raw = Math.min(n - 1, Math.max(0, p * n - 0.5))
-      const base = Math.min(n - 2, Math.floor(raw))
-      const t = Math.min(1, Math.max(0, (raw - base - 0.3) / 0.5))   // quieta el 30% inicial y el 20% final de cada tramo
-      el.style.setProperty('--pos', String(n > 1 ? base + t * t * (3 - 2 * t) : 0))
+      // igual que "Mi proceso": la pila sigue el scroll de forma continua (una tarjeta cada tramo)
+      const pos = Math.min(n - 1, Math.max(0, p * n - 0.5))
+      el.style.setProperty('--pos', String(pos))
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -247,7 +245,7 @@ export default function Work() {
       data-section="trabajo"
       ref={ref}
       className="sec sec-dark sticky-sec work-sec"
-      style={{ '--n': projects.length, '--step': 70 } as CSSProperties}
+      style={{ '--n': projects.length, '--step': 85 } as CSSProperties}
     >
       {/* ---------- Escritorio: slide horizontal ---------- */}
       <div className="work-gallery">

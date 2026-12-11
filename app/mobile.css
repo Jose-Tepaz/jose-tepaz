@@ -166,7 +166,7 @@
     --d: clamp(0, calc(var(--pos, 0) - var(--i, 0)), 3);        /* cuántas tarjetas la cubren */
     grid-area: 1 / 1; position: relative; z-index: calc(var(--i, 0) + 1); min-height: 0;
     transform-origin: 50% 0;
-    transform: translate3d(0, calc((1 - var(--t)) * 112% - var(--d) * 10px), 0) scale(calc(1 - var(--d) * .04));
+    transform: translate3d(0, calc((1 - var(--t)) * 112% - var(--d) * 12px), 0) scale(calc(1 - var(--d) * .04));
     will-change: transform;
     transition: none;   /* sigue el scroll al instante (la transición de la galería de escritorio haría que llegara con retraso) */
   }
