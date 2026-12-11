@@ -72,11 +72,39 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
  * - Móvil/tablet: la sección se queda fija y las tarjetas se apilan, cada una sube tapando a la anterior (ver mobile.css).
  */
 export default function Work() {
-  // progreso continuo del scroll: solo lo usa la pila de tarjetas del móvil
-  const { ref, active, progress } = useStickyProgress(projects.length, true)
-  // posición de la pila (0 a n-1), igual que en "Mi proceso"; la tarjeta "actual" es la que ya subió más de la mitad
-  const pos = Math.min(projects.length - 1, Math.max(0, progress * projects.length - 0.5))
-  const mActive = Math.min(projects.length - 1, Math.round(pos))
+  // Contador (01/07): solo cambia al pasar de una tarjeta a otra.
+  const { ref, active } = useStickyProgress(projects.length, false)
+  // La posición de la pila (--pos) se escribe DIRECTO en el CSS en cada frame de scroll, sin pasar por React (así no se traba al subir).
+  // Cada tarjeta se queda quieta un rato (para leerla) y solo se mueve en el tramo central de su recorrido.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const n = projects.length
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const total = r.height - window.innerHeight
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0
+      const raw = Math.min(n - 1, Math.max(0, p * n - 0.5))
+      const base = Math.min(n - 2, Math.floor(raw))
+      const t = Math.min(1, Math.max(0, (raw - base - 0.3) / 0.5))   // quieta el 30% inicial y el 20% final de cada tramo
+      el.style.setProperty('--pos', String(n > 1 ? base + t * t * (3 - 2 * t) : 0))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(raf)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const mActive = Math.min(projects.length - 1, active)
 
   const track = useRef<HTMLUListElement>(null)
   const [edge, setEdge] = useState({ start: true, end: false })
@@ -219,7 +247,7 @@ export default function Work() {
       data-section="trabajo"
       ref={ref}
       className="sec sec-dark sticky-sec work-sec"
-      style={{ '--n': projects.length, '--step': 60, '--pos': pos } as CSSProperties}
+      style={{ '--n': projects.length, '--step': 70 } as CSSProperties}
     >
       {/* ---------- Escritorio: slide horizontal ---------- */}
       <div className="work-gallery">
