@@ -74,7 +74,8 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
  */
 export default function Work() {
   // Contador (01/07): solo cambia al pasar de una tarjeta a otra.
-  const { ref, active } = useStickyProgress(projects.length, false)
+  const { ref } = useStickyProgress(projects.length, false)
+  const [mActive, setMActive] = useState(0)
   // La posición de la pila (--pos) se escribe DIRECTO en el CSS en cada frame de scroll, sin pasar por React (así no se traba al subir).
   useEffect(() => {
     const el = ref.current
@@ -89,6 +90,7 @@ export default function Work() {
       // igual que "Mi proceso": la pila sigue el scroll de forma continua (una tarjeta cada tramo)
       const pos = Math.min(n - 1, Math.max(0, p * n - 0.5))
       el.style.setProperty('--pos', String(pos))
+      setMActive(Math.round(pos))   // solo re-dibuja cuando cambia de tarjeta
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -103,7 +105,6 @@ export default function Work() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const mActive = Math.min(projects.length - 1, active)
 
   const track = useRef<HTMLUListElement>(null)
   const [edge, setEdge] = useState({ start: true, end: false })
@@ -313,7 +314,7 @@ export default function Work() {
             </div>
           </div>
         </div>
-        <ScrollHint show={active < projects.length - 1} />
+        <ScrollHint show={mActive < projects.length - 1} />
       </div>
     </section>
   )
