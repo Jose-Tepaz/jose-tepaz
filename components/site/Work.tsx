@@ -108,20 +108,6 @@ export default function Work() {
   }, [])
 
   const track = useRef<HTMLUListElement>(null)
-  const [edge, setEdge] = useState({ start: true, end: false })
-
-  useEffect(() => {
-    const el = track.current
-    if (!el) return
-    const update = () => setEdge({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      el.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
 
   // posición (scrollLeft) donde cada tarjeta queda alineada con el borde izquierdo
   const lefts = () => {
@@ -165,12 +151,7 @@ export default function Work() {
     anim.current = requestAnimationFrame(step)
   }
 
-  // las flechas avanzan de a una tarjeta
   const lastTouch = useRef(0)   // cuándo hubo la última interacción manual (el avance automático espera un rato)
-  const go = (dir: 1 | -1) => {
-    lastTouch.current = Date.now()
-    goTo(nearest() + dir)
-  }
 
   // Avance automático, de una en una y sin prisa. Se detiene con el cursor encima, al arrastrar, fuera de pantalla o con "reducir movimiento".
   const hover = useRef(false)
@@ -261,18 +242,6 @@ export default function Work() {
             <Reveal as="p" className="lead" delay={0.1}>
               Software real, en producción y usado por personas reales. Pulsa «Ver sitio» para verlo funcionando.
             </Reveal>
-          </div>
-          <div className="wc-arrows">
-            <button type="button" className="wc-arrow" onClick={() => go(-1)} disabled={edge.start} aria-label="Proyectos anteriores">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M19 12H5M11 6l-6 6 6 6" />
-              </svg>
-            </button>
-            <button type="button" className="wc-arrow" onClick={() => go(1)} disabled={edge.end} aria-label="Proyectos siguientes">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
           </div>
         </div>
 
