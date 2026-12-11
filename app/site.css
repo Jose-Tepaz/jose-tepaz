@@ -916,7 +916,8 @@ html { scroll-snap-type: y proximity; }
   padding: 14px var(--gutter) 10px; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .wc-track::-webkit-scrollbar { display: none; }
 @media (min-width: 901px) {
-  .wc-track { cursor: grab; }
+  .wc-track { cursor: grab; user-select: none; -webkit-user-select: none; }
+  .wc-track img { -webkit-user-drag: none; }
   .wc-track.is-anim { scroll-snap-type: none; }
   .wc-track.is-drag { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
 }

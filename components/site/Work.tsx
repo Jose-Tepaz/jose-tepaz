@@ -121,8 +121,21 @@ export default function Work() {
     const el = track.current
     if (!el) return
     const onScroll = () => setCur(nearest())
+    // Si la persona mueve el carrusel por su cuenta (rueda, trackpad o dedo), se detiene mi animación y el avance automático espera:
+    // antes los dos peleaban y el movimiento se sentía raro.
+    const takeOver = () => {
+      lastTouch.current = Date.now()
+      cancelAnimationFrame(anim.current)
+      el.classList.remove('is-anim')
+    }
     el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
+    el.addEventListener('wheel', takeOver, { passive: true })
+    el.addEventListener('touchstart', takeOver, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      el.removeEventListener('wheel', takeOver)
+      el.removeEventListener('touchstart', takeOver)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -180,11 +193,12 @@ export default function Work() {
     if (!d.on || !el) return
     d.on = false
     if (d.moved) {
-      el.classList.remove('is-drag')
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
       const dx = e.clientX - d.x
-      // un arrastre corto pero decidido avanza (o retrocede) una tarjeta; si no, se ajusta a la más cercana
+      // un arrastre corto pero decidido avanza (o retrocede) una tarjeta; si no, se ajusta a la más cercana.
+      // goTo ANTES de quitar "is-drag": así el ajuste automático del navegador nunca se activa a mitad de camino (eso daba el salto raro al soltar).
       goTo(Math.abs(dx) > 60 ? d.start + (dx < 0 ? 1 : -1) : nearest())
+      el.classList.remove('is-drag')
       lastTouch.current = Date.now()
       window.setTimeout(() => (dragging.current = false), 50)
     }
