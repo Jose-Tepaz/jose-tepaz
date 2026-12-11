@@ -40,6 +40,7 @@ function ProjectCard({ x, i, stack = false }: { x: Project; i: number; stack?: b
           fill
           sizes={stack ? '(max-width: 900px) 92vw, 1px' : '(min-width: 1181px) 24vw, 34vw'}
           className="wg-img"
+          loading={stack ? 'eager' : undefined}   /* en el móvil todas se cargan desde el inicio: así no se traba al aparecer cada tarjeta */
         />
       </div>
       <div className="wg-body">
