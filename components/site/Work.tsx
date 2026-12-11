@@ -68,7 +68,7 @@ function ProjectCard({ x, i }: { x: Project; i: number }) {
 
 /**
  * Trabajo selecto: carrusel horizontal en todas las pantallas (ver .wc-* en site.css).
- * - Escritorio: tarjetas grandes, arrastre con el mouse y avance automático.
+ * - Escritorio: tarjetas grandes y arrastre con el mouse (la manita).
  * - Móvil/tablet: se desliza con el dedo; la siguiente tarjeta asoma por el lado.
  */
 export default function Work() {
@@ -121,10 +121,8 @@ export default function Work() {
     const el = track.current
     if (!el) return
     const onScroll = () => setCur(nearest())
-    // Si la persona mueve el carrusel por su cuenta (rueda, trackpad o dedo), se detiene mi animación y el avance automático espera:
-    // antes los dos peleaban y el movimiento se sentía raro.
+    // Si la persona mueve el carrusel por su cuenta (rueda, trackpad o dedo), se detiene mi animación de ajuste para no pelear con ella.
     const takeOver = () => {
-      lastTouch.current = Date.now()
       cancelAnimationFrame(anim.current)
       el.classList.remove('is-anim')
     }
@@ -139,31 +137,6 @@ export default function Work() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const lastTouch = useRef(0)   // cuándo hubo la última interacción manual (el avance automático espera un rato)
-
-  // Avance automático, de una en una y sin prisa. Se detiene con el cursor encima, al arrastrar, fuera de pantalla o con "reducir movimiento".
-  const hover = useRef(false)
-  const dragging = useRef(false)
-  const visible = useRef(false)
-  useEffect(() => {
-    const el = track.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting), { threshold: 0.15 })
-    io.observe(el)
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const id = window.setInterval(() => {
-      if (reduce || !window.matchMedia('(min-width: 901px)').matches) return
-      if (!visible.current || hover.current || dragging.current || Date.now() - lastTouch.current < 6000) return
-      const max = el.scrollWidth - el.clientWidth
-      if (el.scrollLeft >= max - 4) goTo(0)   // al llegar al final, vuelve al inicio
-      else goTo(nearest() + 1)
-    }, 4800)
-    return () => {
-      io.disconnect()
-      window.clearInterval(id)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   // Arrastrar con el mouse (la "manita"): al soltar, se ajusta a la tarjeta más cercana. En pantallas táctiles se usa el desplazamiento nativo.
   const drag = useRef({ on: false, x: 0, left: 0, start: 0, moved: false })
@@ -172,7 +145,6 @@ export default function Work() {
     cancelAnimationFrame(anim.current)
     track.current.classList.remove('is-anim')
     drag.current = { on: true, x: e.clientX, left: track.current.scrollLeft, start: nearest(), moved: false }
-    lastTouch.current = Date.now()
   }
   const onMove = (e: React.PointerEvent<HTMLUListElement>) => {
     const d = drag.current
@@ -181,7 +153,6 @@ export default function Work() {
     const dx = e.clientX - d.x
     if (!d.moved && Math.abs(dx) > 5) {
       d.moved = true
-      dragging.current = true
       el.classList.add('is-drag')
       el.setPointerCapture(e.pointerId)
     }
@@ -199,8 +170,6 @@ export default function Work() {
       // goTo ANTES de quitar "is-drag": así el ajuste automático del navegador nunca se activa a mitad de camino (eso daba el salto raro al soltar).
       goTo(Math.abs(dx) > 60 ? d.start + (dx < 0 ? 1 : -1) : nearest())
       el.classList.remove('is-drag')
-      lastTouch.current = Date.now()
-      window.setTimeout(() => (dragging.current = false), 50)
     }
   }
   const onClickCapture = (e: React.MouseEvent) => {
@@ -241,8 +210,6 @@ export default function Work() {
           onPointerCancel={onUp}
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
-          onMouseEnter={() => (hover.current = true)}
-          onMouseLeave={() => (hover.current = false)}
         >
           {projects.map((x, i) => (
             <li key={x.name} className="wc-item">
@@ -261,7 +228,6 @@ export default function Work() {
               aria-label={x.name}
               className={cur === i ? 'is-on' : undefined}
               onClick={() => {
-                lastTouch.current = Date.now()
                 goTo(i)
               }}
             />
