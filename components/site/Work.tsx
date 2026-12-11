@@ -88,7 +88,8 @@ export default function Work() {
       const total = r.height - window.innerHeight
       const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0
       // igual que "Mi proceso": la pila sigue el scroll de forma continua (una tarjeta cada tramo)
-      const pos = Math.min(n - 1, Math.max(0, p * n - 0.5))
+      // la animación no arranca hasta que la sección ya está fija y centrada: los primeros ~0,85 de un tramo solo la asientan
+      const pos = Math.min(n - 1, Math.max(0, p * n - 0.85))
       el.style.setProperty('--pos', String(pos))
       setMActive(Math.round(pos))   // solo re-dibuja cuando cambia de tarjeta
     }
