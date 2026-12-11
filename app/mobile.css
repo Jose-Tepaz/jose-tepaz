@@ -163,7 +163,7 @@
   .work-stack { display: grid; position: relative; min-height: 0; margin-top: 58px; }
   .work-card {
     --t: clamp(0, calc(var(--pos, 0) - var(--i, 0) + 1), 1);   /* 0 = abajo (fuera), 1 = ya subió */
-    --d: clamp(0, calc(var(--pos, 0) - var(--i, 0)), 3);        /* cuántas tarjetas la cubren */
+    --d: clamp(0, calc(var(--pos, 0) - var(--i, 0)), 2);        /* cuántas tarjetas la cubren (máx. 2: asoman solo las 2 últimas) */
     grid-area: 1 / 1; position: relative; z-index: calc(var(--i, 0) + 1); min-height: 0;
     transform-origin: 50% 0;
     transform: translate3d(0, calc((1 - var(--t)) * 112% - var(--d) * 12px), 0) scale(calc(1 - var(--d) * .04));
@@ -171,7 +171,7 @@
     transition: none;   /* sigue el scroll al instante (la transición de la galería de escritorio haría que llegara con retraso) */
   }
   /* oscurece las tarjetas cubiertas con una capa (más barato que filter: brightness, que hacía trabarse el scroll) */
-  .work-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: calc(var(--d, 0) * .2); pointer-events: none; }
+  .work-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: calc(var(--d, 0) * .32); pointer-events: none; }
   /* Imagen: alto explícito (sin aspect-ratio + max-height, que falla en Safari). 40px = márgenes de página; .7534 = 1168/880.
      object-fit: contain: se ve ENTERA; si la pantalla es baja, sobran franjas oscuras a los lados en vez de recortar. */
   /* La foto se ve SIEMPRE entera (proporción 1168/880, sin recortes ni franjas). Si la pantalla es baja, la tarjeta se hace un poco más angosta en vez de recortar la imagen. */

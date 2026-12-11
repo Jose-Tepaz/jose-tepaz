@@ -883,7 +883,7 @@ p, li, dd, figcaption, blockquote, .hero-sub { text-wrap: pretty; }
 html { scroll-snap-type: y proximity; }
 /* En móvil IA es estática (tarjetas apiladas, no se fija): ahí no hay nada que centrar */
 @media (min-width: 901px) { #ia { scroll-snap-align: start; } }
-@media (max-width: 900px) { #trabajo { scroll-snap-align: start; } }   /* en móvil Trabajo se queda fija y se asienta centrada */
+/* En móvil Trabajo NO tiene ajuste automático: al subir el scroll, el navegador la tiraba al inicio y las tarjetas se veían mal */
 
 @media (max-width: 340px) { .jn-bottom .jn-cta { margin-left: 5px; } .jn-bottom a:not(.jn-cta) { padding-inline: 8px; } }
 
