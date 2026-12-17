@@ -64,10 +64,12 @@
 .rc-more { margin-top: clamp(72px, 12vh, 128px); padding-top: 40px; border-top: 1px solid rgba(255,255,255,.12); }
 .rc-more h2 { margin-bottom: 28px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
 @media (max-width: 900px) {
-  .rc-layout, .rc-layout.has-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'panel' 'body'; grid-template-rows: none; row-gap: 28px; }
+  .rc-layout, .rc-layout.has-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'panel'; grid-template-rows: none; row-gap: 28px; }
+  .rc-layout.has-body { grid-template-areas: 'intro' 'panel' 'body'; } /* sin texto no hay fila vacía que sume espacio */
   .rc-back { margin-bottom: 20px; }
   .rc-panel .rc-action { padding: 20px; }
   .rc-panel .rc-media { aspect-ratio: 2.4; }
+  .rc-more { margin-top: 40px; padding-top: 32px; }
 }
 .rc-md > :first-child { margin-top: 0; }
 .rc-action { margin-top: 28px; }
