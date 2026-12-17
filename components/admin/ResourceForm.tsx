@@ -1,0 +1,161 @@
+'use client'
+
+import Link from 'next/link'
+import { startTransition, useActionState, useState } from 'react'
+import { saveResource } from '@/app/admin/actions'
+import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify } from '@/lib/resources/types'
+import FileField from './FileField'
+
+export type FormValues = {
+  id: string
+  type: string
+  title: string
+  slug: string
+  summary: string
+  bodyMd: string
+  fileUrl: string
+  promptText: string
+  externalUrl: string
+  installCommand: string
+  coverImageUrl: string
+  tags: string
+  status: string
+}
+
+export default function ResourceForm({ initial, blob }: { initial: FormValues; blob: boolean }) {
+  const [state, action, pending] = useActionState(saveResource, {})
+  // campos controlados: si hay un error al guardar, no se pierde lo escrito
+  const [v, setV] = useState(initial)
+  const [busy, setBusy] = useState(false)
+  // en un recurso nuevo el slug sigue al título hasta que se edite a mano
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial.id))
+  const set = (key: keyof FormValues) => (value: string) => setV((old) => ({ ...old, [key]: value }))
+  const bind = (key: keyof FormValues) => ({
+    name: key,
+    value: v[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(key)(e.target.value),
+  })
+
+  return (
+    <form
+      className="ad-form ad-editor"
+      onSubmit={(e) => {
+        // se envía a mano para que React no vacíe los campos al terminar
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        startTransition(() => action(data))
+      }}
+    >
+      <input type="hidden" name="id" value={v.id} />
+
+      <div className="ad-col">
+        <fieldset className="ad-card">
+          <legend>Información</legend>
+          <label>
+            Tipo
+            <select {...bind('type')}>
+              {RESOURCE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {TYPE_LABEL[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Título
+            <input
+              name="title"
+              required
+              value={v.title}
+              onChange={(e) => setV((old) => ({ ...old, title: e.target.value, slug: slugTouched ? old.slug : slugify(e.target.value) }))}
+            />
+          </label>
+          <label>
+            Slug (lo que se escribe en el DM)
+            <input
+              name="slug"
+              maxLength={MAX_SLUG}
+              value={v.slug}
+              onChange={(e) => {
+                setSlugTouched(true)
+                set('slug')(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))
+              }}
+            />
+            <span className="ad-meta">josetepaz.com/recursos/{v.slug || '…'}</span>
+          </label>
+          <label>
+            Resumen (1 o 2 frases; sale al compartir el enlace)
+            <textarea rows={2} required maxLength={300} {...bind('summary')} />
+          </label>
+
+        </fieldset>
+
+        <fieldset className="ad-card">
+          <legend>Contenido</legend>
+          {(v.type === 'skill' || v.type === 'file') && (
+            <FileField label={v.type === 'skill' ? 'ZIP de la skill' : 'Archivo'} name="fileUrl" value={v.fileUrl} onChange={set('fileUrl')} onBusy={setBusy} blob={blob} accept={v.type === 'skill' ? '.zip' : undefined} />
+          )}
+          {v.type === 'skill' && (
+            <label>
+              Comando de instalación (opcional)
+              <textarea rows={2} spellCheck={false} {...bind('installCommand')} />
+            </label>
+          )}
+          {v.type === 'prompt' && (
+            <label>
+              Prompt completo
+              <textarea rows={10} required {...bind('promptText')} />
+            </label>
+          )}
+          {v.type === 'link' && (
+            <label>
+              Enlace de la herramienta
+              <input type="url" required placeholder="https://" {...bind('externalUrl')} />
+            </label>
+          )}
+
+          <label>
+            Descripción larga o pasos (Markdown, opcional)
+            <textarea rows={8} {...bind('bodyMd')} />
+          </label>
+        </fieldset>
+      </div>
+
+      <div className="ad-col ad-side">
+        <fieldset className="ad-card">
+          <legend>Publicación</legend>
+          <label>
+            Estado
+            <select {...bind('status')}>
+              <option value="draft">Borrador (no se ve en el sitio)</option>
+              <option value="published">Publicado</option>
+            </select>
+          </label>
+
+          {state.error && (
+            <p className="ad-error" role="alert">
+              {state.error}
+            </p>
+          )}
+          <div className="ad-actions">
+            <button className="ad-btn" disabled={pending || busy}>
+              {pending ? 'Guardando…' : busy ? 'Esperando el archivo…' : 'Guardar'}
+            </button>
+            <Link className="ad-btn ad-btn--ghost" href="/admin">
+              Cancelar
+            </Link>
+          </div>
+        </fieldset>
+
+        <fieldset className="ad-card">
+          <legend>Extras</legend>
+          <FileField label="Portada (opcional)" name="coverImageUrl" value={v.coverImageUrl} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp" />
+          <label>
+            Etiquetas (separadas por comas)
+            <input {...bind('tags')} />
+          </label>
+        </fieldset>
+      </div>
+    </form>
+  )
+}

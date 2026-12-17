@@ -19,6 +19,7 @@ const mono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://josetepaz.com'),
   title: 'José Tepáz — Forward Deployed Engineer',
   description:
     'Soy José Tepáz, Forward Deployed Engineer. Me integro a tu equipo y llevo tu solución del problema a producción: web apps, integraciones, IA y e-commerce.',

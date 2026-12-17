@@ -1,0 +1,13 @@
+import { defineConfig } from 'drizzle-kit'
+
+// lee .env.local (Node 20.12+); en CI se usan las variables del entorno
+try {
+  process.loadEnvFile('.env.local')
+} catch {}
+
+export default defineConfig({
+  schema: './lib/db/schema.ts',
+  out: './drizzle',
+  dialect: 'postgresql',
+  dbCredentials: { url: process.env.DATABASE_URL! },
+})

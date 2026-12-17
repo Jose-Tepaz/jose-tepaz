@@ -948,3 +948,17 @@ a.wg-cta:hover, a.wg-cta:focus-visible { background: #fff; color: var(--ink); }
 @media (max-width: 1180px) { .wc-item { flex-basis: calc((100% - 1 * var(--g)) / 1.8); } }
 @media (max-width: 900px) { .wc-arrows { display: none; } .wc-item { flex-basis: min(46%, 340px); } }
 @media (max-width: 650px) { .wc-item { flex-basis: 80%; } }
+
+/* Enlace a la biblioteca /recursos: en el encabezado siempre (también en móvil); en la píldora inferior solo si hay espacio */
+.jn-nav > a.jn-resources { display: block; }
+.jn-nav > a.jn-resources + .jn-contact { margin-left: 0; }
+@media (max-width: 900px) { .jn-nav { gap: 18px; } }
+/* En el celular la píldora muestra "Recursos" en lugar de "Hablemos" (para contactar siguen el botón del calendario y el encabezado) */
+@media (max-width: 650px) {
+  /* "Recursos" va abajo, así que arriba se quita */
+  .chrome .jn-nav > a.jn-resources { display: none; }
+  .chrome .jn-bottom > a[href$="#contacto"] { display: none; }
+  .chrome .jn-bottom > a:not(.jn-cta) { padding-inline: 10px; font-size: .8rem; white-space: nowrap; }
+  .chrome .jn-bottom > .jn-cta { margin-left: 4px; }
+}
+@media (max-width: 420px) { .jn-header { gap: 10px; } .jn-nav { gap: 12px; } .jn-nav > a.jn-contact { padding-inline: 16px; } }
