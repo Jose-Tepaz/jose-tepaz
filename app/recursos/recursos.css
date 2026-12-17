@@ -62,7 +62,7 @@
 .rc-panel .rc-prompt { max-height: 46svh; overflow: auto; }
 .rc-layout .rc-md { grid-area: body; min-width: 0; margin: 0; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.12); }
 .rc-more { margin-top: clamp(72px, 12vh, 128px); padding-top: 40px; border-top: 1px solid rgba(255,255,255,.12); }
-.rc-more h2 { margin-bottom: 28px; font-size: 1.8rem; letter-spacing: -.03em; }
+.rc-more h2 { margin-bottom: 28px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
 @media (max-width: 900px) {
   .rc-layout, .rc-layout.has-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'panel' 'body'; grid-template-rows: none; row-gap: 28px; }
   .rc-back { margin-bottom: 20px; }
@@ -87,7 +87,7 @@
 .rc-preview--pdf { height: 70svh; border: 0; background: #fff; }
 .rc-md { margin-top: 44px; line-height: 1.65; color: rgba(255,255,255,.85); overflow-wrap: anywhere; }
 .rc-md > * + * { margin-top: 14px; }
-.rc-md h1, .rc-md h2, .rc-md h3 { margin-top: 32px; line-height: 1.15; letter-spacing: -.03em; color: #fff; }
+.rc-md h1, .rc-md h2, .rc-md h3 { margin-top: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.035em; color: #fff; }
 .rc-md ul, .rc-md ol { padding-left: 22px; }
 .rc-md li + li { margin-top: 6px; }
 .rc-md a { color: #5aaeff; text-decoration: underline; }
