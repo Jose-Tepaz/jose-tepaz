@@ -3,7 +3,7 @@
 .rc .mono { font-family: var(--font-mono), ui-monospace, monospace; letter-spacing: 0; }
 /* la barra es la de la portada (.jn-*); aquí solo se marca "Recursos" como la página actual */
 .rc .jn-nav > a.jn-resources { color: #5aaeff; }
-.rc-main { width: min(1100px, 100%); margin: 0 auto; padding: 132px var(--gutter) 130px; }
+.rc-main { width: min(1100px, 100%); margin: 0 auto; padding: 132px var(--gutter) 190px; } /* abajo: aire sobre la píldora fija */
 .rc-eyebrow { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: 16px; }
 .rc-title { font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 700; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
 .rc-title span { color: #0080ff; }

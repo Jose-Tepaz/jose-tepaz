@@ -14,16 +14,38 @@
 .ad-form label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 500; }
 .ad-form input:not([type="file"]), .ad-form textarea, .ad-form select { font: inherit; font-size: 16px; font-weight: 400; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: #14181f; color: #fff; }
 .ad-form textarea { resize: vertical; }
-.ad-login { max-width: 340px; margin: 12vh auto 0; }
+/* acceso: tarjeta centrada con el mismo resplandor azul de las tarjetas de recursos */
+.ad:has(.ad-auth) { padding-bottom: 0; }
+.ad-auth { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 40px 0; }
+.ad-auth::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 50% 0%, rgba(0,128,255,.22), transparent 70%); }
+.ad .ad-login { position: relative; width: min(420px, 100%); gap: 22px; padding: clamp(28px, 6vw, 40px); border-radius: 24px; border: 1px solid rgba(255,255,255,.1); background: #14181f; text-align: center; }
+.ad-mark { align-self: center; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #0080ff; font-size: 20px; font-weight: 800; letter-spacing: -1px; }
+.ad .ad-login h1 { margin: 0; font-size: 2rem; }
+.ad-sub { margin-top: 8px; font-size: .92rem; color: rgba(255,255,255,.65); }
+.ad-login label { text-align: left; }
+.ad-pass { position: relative; display: block; }
+.ad .ad-login input { width: 100%; min-height: 50px; padding-right: 56px; background: #0b0e13; }
+.ad-pass button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: rgba(255,255,255,.6); cursor: pointer; }
+.ad-pass button:hover, .ad-pass button:focus-visible { color: #fff; }
+.ad-pass svg { width: 20px; height: 20px; }
+.ad-login .ad-btn { min-height: 50px; font-size: .95rem; }
+.ad-home { position: relative; min-height: 44px; display: inline-flex; align-items: center; font-size: .9rem; color: rgba(255,255,255,.65); }
+.ad-home:hover { color: #fff; }
 .ad-error { color: #ff8a8a; }
 
-/* barra superior fija */
-.ad-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; padding: 14px 0; background: #0b0e13; border-bottom: 1px solid rgba(255,255,255,.1); }
-.ad-bar nav { display: flex; align-items: center; gap: 4px; }
-.ad-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-.ad-brand span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #0080ff; font-size: .8rem; }
-.ad-navlink { padding: 8px 12px; border: 0; border-radius: 999px; background: none; color: rgba(255,255,255,.75); font: inherit; font-size: .88rem; cursor: pointer; }
-.ad-navlink:hover, .ad-navlink:focus-visible { background: rgba(255,255,255,.09); color: #fff; }
+/* encabezado: el de la portada (.jn-*), siempre visible y con fondo para que el contenido pase por debajo */
+.ad-header { background: #0b0e13; color: #fff; }
+.ad-header .ad-panel-link { color: #5aaeff; }
+.ad-logout { padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ad-logout:hover, .ad-logout:focus-visible { color: #0080ff; }
+.ad:has(.ad-header) { padding-top: 140px; }
+@media (max-width: 900px) { .ad:has(.ad-header) { padding-top: 116px; } }
+@media (max-width: 420px) {
+  .ad-header .jn-logo { gap: 8px; }
+  .ad-header .jn-logotype { font-size: 17px; }
+  .ad-header .jn-logotype > span { font-size: 8px; letter-spacing: .2px; }
+  .ad-header .jn-nav > a.jn-contact { padding-inline: 14px; font-size: .82rem; }
+}
 .ad-head h1 { margin: 0; }
 .ad-head { margin-bottom: 22px; }
 .ad-back { display: inline-block; margin-bottom: 14px; font-size: .9rem; color: #5aaeff; }
@@ -31,7 +53,7 @@
 /* formulario: contenido a la izquierda, publicación y extras a la derecha (siempre a la vista) */
 .ad-editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 18px; }
 .ad-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.ad-side { position: sticky; top: 84px; }
+.ad-side { position: sticky; top: 120px; }
 .ad fieldset.ad-card { display: flex; flex-direction: column; gap: 18px; min-width: 0; margin: 0; padding: 20px; }
 .ad legend { float: left; width: 100%; margin-bottom: 2px; font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.55); }
 .ad-editor input:not([type="file"]), .ad-editor textarea, .ad-editor select { width: 100%; min-width: 0; background: #0b0e13; }
@@ -40,11 +62,6 @@
 @media (max-width: 860px) {
   .ad-editor { grid-template-columns: minmax(0, 1fr); }
   .ad-side { position: static; }
-}
-@media (max-width: 480px) {
-  .ad-brand { font-size: 0; }
-  .ad-brand span { font-size: .8rem; }
-  .ad-navlink { padding-inline: 9px; font-size: .84rem; }
 }
 
 /* listado: resumen arriba y una fila por recurso */
