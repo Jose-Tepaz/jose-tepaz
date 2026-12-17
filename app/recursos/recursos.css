@@ -67,9 +67,7 @@
   .rc-layout, .rc-layout.has-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'panel' 'body'; grid-template-rows: none; row-gap: 28px; }
   .rc-back { margin-bottom: 20px; }
   .rc-panel .rc-action { padding: 20px; }
-  /* sin portada, en el celular no se muestra el icono: la acción queda más arriba */
   .rc-panel .rc-media { aspect-ratio: 2.4; }
-  .rc-panel .rc-media:not(:has(img)) { display: none; }
 }
 .rc-md > :first-child { margin-top: 0; }
 .rc-action { margin-top: 28px; }
