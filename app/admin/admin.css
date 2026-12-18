@@ -119,3 +119,11 @@
 .ad-cover-icon { width: 56px; height: 56px; object-fit: contain; filter: brightness(0) invert(40%) sepia(76%) saturate(345%) hue-rotate(177deg) brightness(130%) contrast(147%); }
 .ad-cover-media svg { width: 44px; height: 44px; color: #5aaeff; }
 .ad-cover .ad-meta { margin: 0; }
+
+/* galería de iconos para la portada */
+.ad-label { display: block; margin-bottom: 8px; font-size: .9rem; }
+.ad-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.ad-icons button { display: grid; place-items: center; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: #0f1319; color: rgba(255,255,255,.75); cursor: pointer; }
+.ad-icons button:hover { border-color: rgba(90,174,255,.5); color: #fff; }
+.ad-icons button[aria-pressed='true'] { border-color: #5aaeff; background: rgba(90,174,255,.15); color: #5aaeff; }
+.ad-icons svg { width: 22px; height: 22px; }

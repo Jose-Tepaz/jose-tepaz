@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { startTransition, useActionState, useState } from 'react'
 import { saveResource } from '@/app/admin/actions'
 import { TYPE_ICON } from '@/components/recursos/ResourceCard'
+import { COVER_ICONS, coverIcon, iconCover } from '@/components/recursos/icons'
 import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify, type ResourceType } from '@/lib/resources/types'
 import FileField from './FileField'
 
@@ -30,7 +31,9 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
   const [busy, setBusy] = useState(false)
   // en un recurso nuevo el slug sigue al título hasta que se edite a mano
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.id))
-  const CoverIcon = TYPE_ICON[v.type as ResourceType] ?? TYPE_ICON.file
+  const chosenIcon = coverIcon(v.coverImageUrl)
+  const uploaded = v.coverImageUrl && !chosenIcon ? v.coverImageUrl : ''
+  const CoverIcon = chosenIcon ?? TYPE_ICON[v.type as ResourceType] ?? TYPE_ICON.file
   const set = (key: keyof FormValues) => (value: string) => setV((old) => ({ ...old, [key]: value }))
   const bind = (key: keyof FormValues) => ({
     name: key,
@@ -154,16 +157,32 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
           {/* cómo se ve la portada en el sitio: la imagen actual o, si no hay, el icono del tipo */}
           <div className="ad-cover">
             <span className="ad-cover-media">
-              {v.coverImageUrl ? (
+              {uploaded ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="ad-cover-icon" src={v.coverImageUrl} alt="Portada actual" />
+                <img className="ad-cover-icon" src={uploaded} alt="Portada actual" />
               ) : (
                 <CoverIcon aria-hidden="true" strokeWidth={1.4} />
               )}
             </span>
-            <span className="ad-meta">{v.coverImageUrl ? 'Portada actual' : 'Sin portada: se muestra el icono del tipo'}</span>
+            <span className="ad-meta">{uploaded ? 'Portada subida' : chosenIcon ? 'Icono elegido' : 'Sin portada: se muestra el icono del tipo'}</span>
           </div>
-          <FileField label="Portada (opcional)" name="coverImageUrl" value={v.coverImageUrl} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+          <input type="hidden" name="coverImageUrl" value={v.coverImageUrl} />
+          <div className="ad-field">
+            <span className="ad-label">Icono (elige uno)</span>
+            <div className="ad-icons" role="group" aria-label="Icono del recurso">
+              {Object.entries(COVER_ICONS).map(([key, { label, Icon }]) => (
+                <button key={key} type="button" title={label} aria-label={label} aria-pressed={v.coverImageUrl === iconCover(key)} onClick={() => set('coverImageUrl')(iconCover(key))}>
+                  <Icon aria-hidden="true" strokeWidth={1.5} />
+                </button>
+              ))}
+            </div>
+            {chosenIcon && (
+              <button type="button" className="ad-link" onClick={() => set('coverImageUrl')('')}>
+                Usar el icono del tipo
+              </button>
+            )}
+          </div>
+          <FileField label="…o sube tu propia imagen (PNG o SVG)" name="coverUpload" value={uploaded} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp,image/svg+xml" />
           <label>
             Etiquetas (separadas por comas)
             <input {...bind('tags')} />

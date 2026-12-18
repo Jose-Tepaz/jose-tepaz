@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { checkPassword, createSession, destroySession, requireAdmin } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { resources } from '@/lib/db/schema'
+import { isCoverIcon } from '@/components/recursos/icons'
 import { MAX_SLUG, RESOURCE_TYPES, slugify, type ResourceType } from '@/lib/resources/types'
 
 export type FormState = { error?: string }
@@ -66,7 +67,7 @@ export async function saveResource(_: FormState, form: FormData): Promise<FormSt
   if (needsFile && !isStored(fileUrl)) return { error: 'Sube el archivo del recurso.' }
   if (type === 'prompt' && !promptText) return { error: 'Escribe el prompt.' }
   if (type === 'link' && !isHttp(externalUrl)) return { error: 'El enlace debe empezar con https://' }
-  if (coverImageUrl && !isStored(coverImageUrl)) return { error: 'La portada no es válida.' }
+  if (coverImageUrl && !isCoverIcon(coverImageUrl) && !isStored(coverImageUrl)) return { error: 'La portada no es válida.' }
 
   // slug: si se deja vacío sale del título (y se le agrega un número si ya existe)
   const typed = slugify(get('slug'), MAX_SLUG)
