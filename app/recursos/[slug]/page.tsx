@@ -15,6 +15,20 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> }
 
+/**
+ * Si la descripción trae una sección «### Cómo …» (usarlo, empezar), se separa para mostrarla bajo el botón;
+ * el resto se queda como descripción a la izquierda.
+ */
+function splitHowTo(md: string) {
+  const parts = md.split(/^(?=###[ \t])/m)
+  const i = parts.findIndex((p) => /^###[ \t]+c[oó]mo\b/i.test(p))
+  if (i === -1) return { rest: md, how: null }
+  const [head, ...body] = parts[i].split('\n')
+  const how = { title: head.replace(/^###[ \t]+/, '').trim(), // las comillas «» se quitan: la palabra se escribe normal
+    body: body.join('\n').trim().replace(/«([^»]+)»/g, '$1') }
+  return { rest: parts.filter((_, j) => j !== i).join('').trim(), how }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await getPublished((await params).slug)
   if (!r) return { title: 'No encontrado' }
@@ -29,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ResourcePage({ params }: Props) {
   const resource = await getPublished((await params).slug)
   if (!resource) notFound()
+  const { rest, how } = resource.bodyMd ? splitHowTo(resource.bodyMd) : { rest: '', how: null }
   const more = (await listPublished()).filter((r) => r.slug !== resource.slug).slice(0, 3)
 
   return (
@@ -38,7 +53,7 @@ export default async function ResourcePage({ params }: Props) {
       </Link>
 
       {/* en el celular el orden es: título, acción y después la explicación */}
-      <article className={resource.bodyMd ? 'rc-layout has-body' : 'rc-layout'}>
+      <article className={rest ? 'rc-layout has-body' : 'rc-layout'}>
         <header className="rc-intro">
           <p className="rc-kind mono">{TYPE_LABEL[resource.type]}</p>
           <h1 className="rc-title rc-title--sm">{resource.title}</h1>
@@ -55,11 +70,17 @@ export default async function ResourcePage({ params }: Props) {
         <section className="rc-panel" aria-label="Obtener el recurso">
           <Media type={resource.type} coverImageUrl={resource.coverImageUrl} />
           <ResourceActions resource={resource} />
+          {how && (
+            <div className="rc-howto">
+              <h3>{how.title}</h3>
+              <Markdown>{how.body}</Markdown>
+            </div>
+          )}
         </section>
 
-        {resource.bodyMd && (
+        {rest && (
           <div className="rc-md">
-            <Markdown>{resource.bodyMd}</Markdown>
+            <Markdown>{rest}</Markdown>
           </div>
         )}
       </article>
