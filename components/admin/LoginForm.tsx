@@ -33,9 +33,19 @@ export default function LoginForm() {
                 {checked.error}
               </p>
             )}
+            {asked.error && (
+              <p className="ad-error" role="alert">
+                {asked.error}
+              </p>
+            )}
             <button className="ad-btn" disabled={checking}>
               {checking ? 'Entrando…' : 'Entrar'}
             </button>
+            {/* mismo formulario: reutiliza el correo oculto y no exige escribir el código */}
+            <button type="submit" formAction={ask} formNoValidate className="ad-btn ad-btn--ghost" disabled={asking}>
+              {asking ? 'Enviando…' : 'Reenviar código'}
+            </button>
+            <p className="ad-small ad-note">El código nuevo reemplaza al anterior. Revisa también spam.</p>
             <a className="ad-link ad-small" href="/admin/login">
               Usar otro correo
             </a>
