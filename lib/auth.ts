@@ -26,8 +26,8 @@ export const validEmail = (value: string) => value.length <= 254 && /^[^\s@]+@[^
 
 export const ownerEmails = () =>
   (process.env.ADMIN_EMAILS ?? '')
-    .split(',')
-    .map(normalizeEmail)
+    .split(/[\s,;]+/) // comas, punto y coma, espacios o saltos de línea
+    .map((e) => normalizeEmail(e.replace(/^["'<]+|["'>]+$/g, '')))
     .filter(validEmail)
 
 export const authConfigured = () => secret() !== null && (ownerEmails().length > 0 || hasDb())
