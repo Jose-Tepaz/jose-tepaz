@@ -9,6 +9,7 @@ const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerC
 export default function ResourceList({ items }: { items: ListItem[] }) {
   const [type, setType] = useState<ResourceType | 'all'>('all')
   const [query, setQuery] = useState('')
+  const [all, setAll] = useState(false) // en móvil solo se ven las 3 primeras hasta pulsar «Ver más»
   const shown = useMemo(
     () => items.filter((i) => (type === 'all' || i.type === type) && plain(i.title).includes(plain(query.trim()))),
     [items, type, query],
@@ -30,11 +31,18 @@ export default function ResourceList({ items }: { items: ListItem[] }) {
       {shown.length === 0 ? (
         <p className="rc-empty">{items.length === 0 ? 'Pronto habrá recursos aquí.' : 'No hay recursos con ese filtro.'}</p>
       ) : (
-        <ul className="rc-grid">
-          {shown.map((i) => (
-            <ResourceCard key={i.slug} item={i} />
-          ))}
-        </ul>
+        <>
+          <ul className="rc-grid" data-collapsed={!all || undefined}>
+            {shown.map((i) => (
+              <ResourceCard key={i.slug} item={i} />
+            ))}
+          </ul>
+          {shown.length > 3 && (
+            <button type="button" className="rc-showmore" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+              {all ? 'Ver menos' : `Ver más recursos (${shown.length - 3})`}
+            </button>
+          )}
+        </>
       )}
     </>
   )
