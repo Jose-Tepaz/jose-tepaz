@@ -25,12 +25,13 @@
 .rc-search { font: inherit; font-size: 16px; min-height: 44px; padding: 0 20px; min-width: 0; flex: 0 1 320px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: #14181f; color: #fff; }
 .rc-empty { padding: 56px 0; opacity: .7; }
 
-.rc-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 32px; }
+.rc-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 24px; }
 .rc-grid li { display: flex; }
 .rc-card { display: flex; flex-direction: column; width: 100%; overflow: hidden; border-radius: 24px; border: 1px solid rgba(255,255,255,.1); background: #14181f; transition: border-color .3s, transform .3s; }
 .rc-media { display: grid; place-items: center; aspect-ratio: 2.1; background: radial-gradient(120% 120% at 100% 0%, rgba(0,128,255,.34), transparent 62%), #10151d; border-bottom: 1px solid rgba(255,255,255,.08); }
-.rc-media img { width: 100%; height: 100%; object-fit: cover; }
 .rc-media svg { width: 56px; height: 56px; color: #5aaeff; }
+/* la imagen subida (PNG con fondo transparente) se usa como icono azul, del mismo tamaño que los demás */
+.rc-cover { width: 64px; height: 64px; background: #5aaeff; -webkit-mask: var(--cover) center / contain no-repeat; mask: var(--cover) center / contain no-repeat; }
 .rc-card-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 28px; }
 .rc-kind { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: #5aaeff; }
 .rc-card-title { margin-top: 14px; font-size: 1.6rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.12; text-wrap: balance; }
@@ -89,6 +90,8 @@
 .rc-md > * + * { margin-top: 14px; }
 .rc-md h1, .rc-md h2, .rc-md h3 { margin-top: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.035em; color: #fff; }
 .rc-md ul, .rc-md ol { padding-left: 22px; }
+.rc-md ul { list-style: disc; }
+.rc-md ol { list-style: decimal; }
 .rc-md li + li { margin-top: 6px; }
 .rc-md a { color: #5aaeff; text-decoration: underline; }
 .rc-md code { font-family: var(--font-mono), monospace; font-size: .9em; padding: 2px 6px; border-radius: 6px; background: #1b212b; }

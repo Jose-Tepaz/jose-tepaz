@@ -112,3 +112,10 @@
 .ad h2 { letter-spacing: -.03em; }
 /* flecha propia en las listas, separada del borde */
 .ad .ad-form select { appearance: none; -webkit-appearance: none; padding-right: 48px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
+
+/* vista previa de la portada en el formulario */
+.ad-cover { display: flex; flex-direction: column; gap: 8px; }
+.ad-cover-media { display: grid; place-items: center; aspect-ratio: 2.1; overflow: hidden; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: radial-gradient(120% 120% at 100% 0%, rgba(0,128,255,.34), transparent 62%), #10151d; }
+.ad-cover-icon { width: 56px; height: 56px; background: #5aaeff; -webkit-mask: var(--cover) center / contain no-repeat; mask: var(--cover) center / contain no-repeat; }
+.ad-cover-media svg { width: 44px; height: 44px; color: #5aaeff; }
+.ad-cover .ad-meta { margin: 0; }

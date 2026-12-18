@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { startTransition, useActionState, useState } from 'react'
 import { saveResource } from '@/app/admin/actions'
-import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify } from '@/lib/resources/types'
+import { TYPE_ICON, coverStyle } from '@/components/recursos/ResourceCard'
+import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify, type ResourceType } from '@/lib/resources/types'
 import FileField from './FileField'
 
 export type FormValues = {
@@ -29,6 +30,7 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
   const [busy, setBusy] = useState(false)
   // en un recurso nuevo el slug sigue al título hasta que se edite a mano
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.id))
+  const CoverIcon = TYPE_ICON[v.type as ResourceType] ?? TYPE_ICON.file
   const set = (key: keyof FormValues) => (value: string) => setV((old) => ({ ...old, [key]: value }))
   const bind = (key: keyof FormValues) => ({
     name: key,
@@ -115,7 +117,7 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
           )}
 
           <label>
-            Descripción larga o pasos (Markdown, opcional)
+            Qué es y qué hace (Markdown, opcional; se muestra bajo el título)
             <textarea rows={8} {...bind('bodyMd')} />
           </label>
         </fieldset>
@@ -149,7 +151,18 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
 
         <fieldset className="ad-card">
           <legend>Extras</legend>
-          <FileField label="Portada (opcional)" name="coverImageUrl" value={v.coverImageUrl} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp" />
+          {/* cómo se ve la portada en el sitio: la imagen actual o, si no hay, el icono del tipo */}
+          <div className="ad-cover">
+            <span className="ad-cover-media">
+              {v.coverImageUrl ? (
+                <span className="ad-cover-icon" style={coverStyle(v.coverImageUrl)} role="img" aria-label="Portada actual" />
+              ) : (
+                <CoverIcon aria-hidden="true" strokeWidth={1.4} />
+              )}
+            </span>
+            <span className="ad-meta">{v.coverImageUrl ? 'Portada actual' : 'Sin portada: se muestra el icono del tipo'}</span>
+          </div>
+          <FileField label="Portada (opcional)" name="coverImageUrl" value={v.coverImageUrl} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp,image/svg+xml" />
           <label>
             Etiquetas (separadas por comas)
             <input {...bind('tags')} />

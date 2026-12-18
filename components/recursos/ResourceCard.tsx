@@ -7,17 +7,17 @@ export type ListItem = { slug: string; title: string; summary: string; type: Res
 export const TYPE_ICON = { skill: Sparkles, file: FileDown, prompt: MessageSquareText, link: Wrench }
 const ACTION: Record<ResourceType, string> = { skill: 'Descargar skill', file: 'Descargar', prompt: 'Copiar prompt', link: 'Ver herramienta' }
 
+/** Icono de la portada: la imagen subida se pinta de azul como máscara, igual que los iconos de cada tipo. */
+export function coverStyle(url: string) {
+  return { '--cover': `url(${JSON.stringify(url)})` } as React.CSSProperties
+}
+
 /** Portada del recurso, o el icono de su tipo si no tiene. */
 export function Media({ type, coverImageUrl }: { type: ResourceType; coverImageUrl: string | null }) {
   const Icon = TYPE_ICON[type]
   return (
     <span className="rc-media">
-      {coverImageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={coverImageUrl} alt="" loading="lazy" />
-      ) : (
-        <Icon aria-hidden="true" strokeWidth={1.4} />
-      )}
+      {coverImageUrl ? <span className="rc-cover" style={coverStyle(coverImageUrl)} aria-hidden="true" /> : <Icon aria-hidden="true" strokeWidth={1.4} />}
     </span>
   )
 }
