@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { startTransition, useActionState, useState } from 'react'
 import { saveResource } from '@/app/admin/actions'
-import { TYPE_ICON, coverStyle } from '@/components/recursos/ResourceCard'
+import { TYPE_ICON } from '@/components/recursos/ResourceCard'
 import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify, type ResourceType } from '@/lib/resources/types'
 import FileField from './FileField'
 
@@ -155,7 +155,8 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
           <div className="ad-cover">
             <span className="ad-cover-media">
               {v.coverImageUrl ? (
-                <span className="ad-cover-icon" style={coverStyle(v.coverImageUrl)} role="img" aria-label="Portada actual" />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="ad-cover-icon" src={v.coverImageUrl} alt="Portada actual" />
               ) : (
                 <CoverIcon aria-hidden="true" strokeWidth={1.4} />
               )}

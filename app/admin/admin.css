@@ -116,6 +116,6 @@
 /* vista previa de la portada en el formulario */
 .ad-cover { display: flex; flex-direction: column; gap: 8px; }
 .ad-cover-media { display: grid; place-items: center; aspect-ratio: 2.1; overflow: hidden; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: radial-gradient(120% 120% at 100% 0%, rgba(0,128,255,.34), transparent 62%), #10151d; }
-.ad-cover-icon { width: 56px; height: 56px; background: #5aaeff; -webkit-mask: var(--cover) center / contain no-repeat; mask: var(--cover) center / contain no-repeat; }
+.ad-cover-icon { width: 56px; height: 56px; object-fit: contain; filter: brightness(0) invert(40%) sepia(76%) saturate(345%) hue-rotate(177deg) brightness(130%) contrast(147%); }
 .ad-cover-media svg { width: 44px; height: 44px; color: #5aaeff; }
 .ad-cover .ad-meta { margin: 0; }
