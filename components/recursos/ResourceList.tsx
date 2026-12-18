@@ -38,8 +38,8 @@ export default function ResourceList({ items }: { items: ListItem[] }) {
             ))}
           </ul>
           {shown.length > 3 && (
-            <button type="button" className="rc-showmore" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-              {all ? 'Ver menos' : `Ver más recursos (${shown.length - 3})`}
+            <button type="button" className="rc-btn rc-showmore" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+              {all ? 'Ver menos' : 'Ver más recursos'}
             </button>
           )}
         </>
