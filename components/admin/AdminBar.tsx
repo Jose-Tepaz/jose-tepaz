@@ -16,6 +16,9 @@ export default function AdminBar() {
         <Link className="ad-panel-link" href="/admin">
           Panel
         </Link>
+        <Link className="ad-panel-link" href="/admin/accesos">
+          Accesos
+        </Link>
         <form action={logout}>
           <button className="ad-logout">Salir</button>
         </form>

@@ -148,3 +148,11 @@
 .ad-md-bar button:hover { background: rgba(255,255,255,.1); color: #fff; }
 .ad-md-bar svg { width: 18px; height: 18px; }
 .ad-md-bar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
+
+/* acceso con código */
+.ad-login-step { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.ad-code { text-align: center; font-size: 1.6rem !important; letter-spacing: .5em; font-variant-numeric: tabular-nums; padding-left: calc(14px + .5em) !important; }
+.ad-small { align-self: center; font-size: .85rem; color: rgba(255,255,255,.6); }
+.ad-access-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 28px 0; }
+.ad-access-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 14px; background: #14181f; border: 1px solid rgba(255,255,255,.08); overflow-wrap: anywhere; }
+.ad-access-form { max-width: 460px; gap: 14px; }

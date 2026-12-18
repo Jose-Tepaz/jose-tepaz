@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { bigserial, check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { bigserial, check, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 
 export const resources = pgTable(
   'resources',
@@ -49,4 +49,25 @@ export const resourceEvents = pgTable(
     check('resource_events_kind_check', sql`${t.kind} in ('view','download','copy','click')`),
     index('resource_events_resource_idx').on(t.resourceId),
   ],
+)
+
+/** Correos con acceso al panel (además de los de ADMIN_EMAILS, que siempre entran). Siempre en minúsculas. */
+export const adminUsers = pgTable('admin_users', {
+  email: text('email').primaryKey(),
+  addedBy: text('added_by'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/** Códigos de un solo uso para entrar: se guarda solo su huella, caducan y tienen límite de intentos. */
+export const adminCodes = pgTable(
+  'admin_codes',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    email: text('email').notNull(),
+    codeHash: text('code_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('admin_codes_email_idx').on(t.email, t.createdAt)],
 )

@@ -1,32 +1,64 @@
 'use server'
 
-import { and, eq, ne } from 'drizzle-orm'
+import { and, desc, eq, gt, lt, ne, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { checkPassword, createSession, destroySession, requireAdmin } from '@/lib/auth'
+import { CODE_MINUTES, authConfigured, codeMatches, createSession, destroySession, hashCode, isAllowed, newCode, normalizeEmail, ownerEmails, requireAdmin, validEmail } from '@/lib/auth'
+import { mailConfigured, sendLoginCode } from '@/lib/mail'
 import { db } from '@/lib/db'
-import { resources } from '@/lib/db/schema'
+import { adminCodes, adminUsers, resources } from '@/lib/db/schema'
 import { isCoverIcon } from '@/components/recursos/icons'
 import { MAX_SLUG, cleanBody, RESOURCE_TYPES, slugify, type ResourceType } from '@/lib/resources/types'
 
 export type FormState = { error?: string }
+export type LoginState = { error?: string; step?: 'code'; email?: string }
 
-// freno sencillo contra intentos a la fuerza (por instancia del servidor)
-let fails = 0
-let blockedUntil = 0
+const MAX_CODES = 3 // códigos que se pueden pedir por correo cada 15 minutos
+const MAX_TRIES = 5 // intentos por código
 
-export async function login(_: FormState, form: FormData): Promise<FormState> {
-  if (Date.now() < blockedUntil) return { error: 'Demasiados intentos. Espera un minuto.' }
-  if (!checkPassword(String(form.get('password') ?? ''))) {
-    await new Promise((r) => setTimeout(r, 600))
-    if (++fails >= 5) {
-      fails = 0
-      blockedUntil = Date.now() + 60_000
+/** Paso 1: se pide el código. Responde igual exista o no el correo, para no revelar quién tiene acceso. */
+export async function sendCode(_: LoginState, form: FormData): Promise<LoginState> {
+  const email = normalizeEmail(String(form.get('email') ?? ''))
+  if (!validEmail(email)) return { error: 'Escribe un correo válido.' }
+  if (!authConfigured()) return { error: 'El acceso no está configurado.' }
+  if (!mailConfigured()) return { error: 'Falta configurar el envío de correos.' }
+
+  if (await isAllowed(email)) {
+    const since = new Date(Date.now() - 15 * 60_000)
+    const recent = await db().select({ id: adminCodes.id }).from(adminCodes).where(and(eq(adminCodes.email, email), gt(adminCodes.createdAt, since)))
+    if (recent.length < MAX_CODES) {
+      const code = newCode()
+      await db().insert(adminCodes).values({ email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000) })
+      if (!(await sendLoginCode(email, code))) return { error: 'No se pudo enviar el correo. Inténtalo en un momento.' }
     }
-    return { error: 'Contraseña incorrecta.' }
+  } else {
+    await new Promise((r) => setTimeout(r, 500))
   }
-  fails = 0
-  await createSession()
+  return { step: 'code', email }
+}
+
+/** Paso 2: se comprueba el código. */
+export async function verifyCode(_: LoginState, form: FormData): Promise<LoginState> {
+  const email = normalizeEmail(String(form.get('email') ?? ''))
+  const code = String(form.get('code') ?? '').replace(/\D/g, '')
+  const wrong = { step: 'code' as const, email, error: 'Código incorrecto o vencido.' }
+  if (!validEmail(email) || code.length !== 6) return wrong
+
+  // el intento se cuenta ANTES de comparar y en una sola operación en la base de datos: así peticiones en paralelo
+  // no pueden probar más de MAX_TRIES códigos
+  const [latest] = await db().select({ id: adminCodes.id }).from(adminCodes).where(eq(adminCodes.email, email)).orderBy(desc(adminCodes.createdAt)).limit(1)
+  if (!latest) return wrong
+  const [row] = await db()
+    .update(adminCodes)
+    .set({ attempts: sql`${adminCodes.attempts} + 1` })
+    .where(and(eq(adminCodes.id, latest.id), gt(adminCodes.expiresAt, new Date()), lt(adminCodes.attempts, MAX_TRIES)))
+    .returning()
+  if (!row || !codeMatches(email, code, row.codeHash) || !(await isAllowed(email))) return wrong
+  // el código se gasta una sola vez: solo entra quien logra borrarlo
+  const used = await db().delete(adminCodes).where(eq(adminCodes.id, row.id)).returning({ id: adminCodes.id })
+  if (used.length === 0) return wrong
+  await db().delete(adminCodes).where(eq(adminCodes.email, email))
+  await createSession(email)
   redirect('/admin')
 }
 
@@ -127,4 +159,25 @@ export async function deleteResource(form: FormData) {
   await db().delete(resources).where(eq(resources.id, String(form.get('id'))))
   refresh()
   revalidatePath('/admin')
+}
+
+/** Agrega un correo con acceso al panel. */
+export async function addAccess(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin()
+  const email = normalizeEmail(String(form.get('email') ?? ''))
+  if (!validEmail(email)) return { error: 'Escribe un correo válido.' }
+  if (await isAllowed(email)) return { error: 'Ese correo ya tiene acceso.' }
+  await db().insert(adminUsers).values({ email, addedBy: me }).onConflictDoNothing()
+  revalidatePath('/admin/accesos')
+  return {}
+}
+
+/** Quita el acceso. No se puede quitar a uno mismo ni a los correos de ADMIN_EMAILS. */
+export async function removeAccess(form: FormData) {
+  const me = await requireAdmin()
+  const email = normalizeEmail(String(form.get('email') ?? ''))
+  if (email === me || ownerEmails().includes(email)) return
+  await db().delete(adminUsers).where(eq(adminUsers.email, email))
+  await db().delete(adminCodes).where(eq(adminCodes.email, email))
+  revalidatePath('/admin/accesos')
 }
