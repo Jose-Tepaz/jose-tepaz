@@ -28,8 +28,15 @@ export async function sendCode(_: LoginState, form: FormData): Promise<LoginStat
     const recent = await db().select({ id: adminCodes.id }).from(adminCodes).where(and(eq(adminCodes.email, email), gt(adminCodes.createdAt, since)))
     if (recent.length < MAX_CODES) {
       const code = newCode()
-      await db().insert(adminCodes).values({ email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000) })
-      if (!(await sendLoginCode(email, code))) return { error: 'No se pudo enviar el correo. Inténtalo en un momento.' }
+      const [saved] = await db()
+        .insert(adminCodes)
+        .values({ email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000) })
+        .returning({ id: adminCodes.id })
+      if (!(await sendLoginCode(email, code))) {
+        // un envío fallido no debe gastar el límite de códigos
+        await db().delete(adminCodes).where(eq(adminCodes.id, saved.id))
+        return { error: 'No se pudo enviar el correo. Inténtalo en un momento.' }
+      }
     }
   } else {
     await new Promise((r) => setTimeout(r, 500))
