@@ -49,6 +49,7 @@
 .rc-back { display: inline-flex; align-items: center; min-height: 40px; margin-bottom: 32px; font-size: .9rem; color: rgba(255,255,255,.65); }
 .rc-back:hover { color: #fff; }
 .rc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'intro panel'; column-gap: clamp(32px, 6vw, 88px); row-gap: 40px; align-items: start; }
+.rc-layout.has-body { grid-template-areas: 'intro panel' 'body panel'; grid-template-rows: auto 1fr; }
 .rc-intro { grid-area: intro; min-width: 0; }
 .rc-intro .rc-title { margin-top: 18px; font-size: clamp(2.4rem, 5vw, 4.4rem); }
 .rc-intro .rc-lead { margin-top: 24px; }
@@ -60,16 +61,12 @@
 .rc-panel .rc-note { text-align: center; }
 .rc-panel .rc-code { background: #0b0e13; }
 .rc-panel .rc-prompt { max-height: 46svh; overflow: auto; }
-.rc-panel .rc-body { margin: 0; padding: 28px; border-top: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 24px; }
-.rc-panel .rc-body > section { margin: 0; }
-.rc-panel .rc-body > section > :first-child { margin-top: 0; }
-.rc-panel .rc-body > section > * + * { margin-top: 10px; }
-.rc-md.rc-body h3 { margin: 0 0 10px; font-size: 1.1rem; }
-.rc-panel .rc-body { font-size: .95rem; line-height: 1.6; }
+.rc-layout .rc-md { grid-area: body; min-width: 0; margin: 0; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.12); }
 .rc-more { margin-top: clamp(72px, 12vh, 128px); padding-top: 40px; border-top: 1px solid rgba(255,255,255,.12); }
 .rc-more h2 { margin-bottom: 28px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
 @media (max-width: 900px) {
   .rc-layout, .rc-layout.has-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'panel'; grid-template-rows: none; row-gap: 28px; }
+  .rc-layout.has-body { grid-template-areas: 'intro' 'panel' 'body'; } /* sin texto no hay fila vacía que sume espacio */
   .rc-back { margin-bottom: 20px; }
   .rc-panel .rc-action { padding: 20px; }
   .rc-panel .rc-media { aspect-ratio: 2.4; }

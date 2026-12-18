@@ -15,21 +15,6 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** Parte la descripción (Markdown) en secciones por cada «### Título»; lo que va antes del primero queda sin título. */
-function splitSections(md: string) {
-  const sections: { title: string | null; body: string }[] = []
-  for (const part of md.split(/^###[ \t]+/m)) {
-    if (!part.trim()) continue
-    if (sections.length === 0 && !md.trimStart().startsWith('###')) {
-      sections.push({ title: null, body: part.trim() })
-      continue
-    }
-    const [title, ...rest] = part.split('\n')
-    sections.push({ title: title.trim(), body: rest.join('\n').trim() })
-  }
-  return sections
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await getPublished((await params).slug)
   if (!r) return { title: 'No encontrado' }
@@ -44,7 +29,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ResourcePage({ params }: Props) {
   const resource = await getPublished((await params).slug)
   if (!resource) notFound()
-  const sections = resource.bodyMd ? splitSections(resource.bodyMd) : []
   const more = (await listPublished()).filter((r) => r.slug !== resource.slug).slice(0, 3)
 
   return (
@@ -54,7 +38,7 @@ export default async function ResourcePage({ params }: Props) {
       </Link>
 
       {/* en el celular el orden es: título, acción y después la explicación */}
-      <article className={'rc-layout'}>
+      <article className={resource.bodyMd ? 'rc-layout has-body' : 'rc-layout'}>
         <header className="rc-intro">
           <p className="rc-kind mono">{TYPE_LABEL[resource.type]}</p>
           <h1 className="rc-title rc-title--sm">{resource.title}</h1>
@@ -71,18 +55,13 @@ export default async function ResourcePage({ params }: Props) {
         <section className="rc-panel" aria-label="Obtener el recurso">
           <Media type={resource.type} coverImageUrl={resource.coverImageUrl} />
           <ResourceActions resource={resource} />
-          {sections.length > 0 && (
-            <div className="rc-md rc-body">
-              {sections.map((sec, i) => (
-                <section key={i}>
-                  {sec.title && <h3>{sec.title}</h3>}
-                  <Markdown>{sec.body}</Markdown>
-                </section>
-              ))}
-            </div>
-          )}
         </section>
 
+        {resource.bodyMd && (
+          <div className="rc-md">
+            <Markdown>{resource.bodyMd}</Markdown>
+          </div>
+        )}
       </article>
 
       {more.length > 0 && (
