@@ -1,4 +1,4 @@
-import { BookOpen, Bot, Brain, ChartBar, Code, Database, FileText, Film, Link2, Mail, MessageSquareText, Sparkles, Wand2, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react'
+import { BookOpen, Bot, Brain, Bug, ChartBar, Code, Cpu, Database, FileCode, FileText, Film, GitBranch, Layers, Lightbulb, Link2, ListChecks, Mail, MessageSquareText, Mic, Network, PenLine, Plug, Presentation, Puzzle, Rocket, Search, Settings2, ShieldCheck, Sparkles, Table, Terminal, Wand2, Webhook, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react'
 
 /**
  * Iconos que se pueden elegir como portada de un recurso. La portada se guarda como «icon:<nombre>»
@@ -21,6 +21,26 @@ export const COVER_ICONS: Record<string, { label: string; Icon: LucideIcon }> = 
   file: { label: 'Documento', Icon: FileText },
   link: { label: 'Enlace', Icon: Link2 },
   wrench: { label: 'Herramienta', Icon: Wrench },
+  terminal: { label: 'Terminal', Icon: Terminal },
+  cpu: { label: 'Procesador', Icon: Cpu },
+  webhook: { label: 'Webhook', Icon: Webhook },
+  plug: { label: 'Integración', Icon: Plug },
+  puzzle: { label: 'Pieza', Icon: Puzzle },
+  layers: { label: 'Capas', Icon: Layers },
+  branch: { label: 'Ramas', Icon: GitBranch },
+  filecode: { label: 'Archivo de código', Icon: FileCode },
+  checklist: { label: 'Lista', Icon: ListChecks },
+  table: { label: 'Tabla', Icon: Table },
+  presentation: { label: 'Presentación', Icon: Presentation },
+  mic: { label: 'Micrófono', Icon: Mic },
+  pen: { label: 'Escritura', Icon: PenLine },
+  lightbulb: { label: 'Idea', Icon: Lightbulb },
+  rocket: { label: 'Cohete', Icon: Rocket },
+  search: { label: 'Buscar', Icon: Search },
+  settings: { label: 'Ajustes', Icon: Settings2 },
+  network: { label: 'Red', Icon: Network },
+  bug: { label: 'Depurar', Icon: Bug },
+  shield: { label: 'Seguridad', Icon: ShieldCheck },
 }
 
 export const iconCover = (name: string) => `icon:${name}`

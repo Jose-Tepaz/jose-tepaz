@@ -4,9 +4,9 @@ import { upload } from '@vercel/blob/client'
 import { useState } from 'react'
 import { fileName } from '@/lib/resources/types'
 
-type Props = { label: string; name: string; value: string; onChange: (url: string) => void; onBusy: (busy: boolean) => void; blob: boolean; accept?: string }
+type Props = { label: string; name: string; value: string; onChange: (url: string) => void; onBusy: (busy: boolean) => void; blob: boolean; accept?: string; subtle?: boolean }
 
-export default function FileField({ label, name, value, onChange, onBusy, blob, accept }: Props) {
+export default function FileField({ label, name, value, onChange, onBusy, blob, accept, subtle }: Props) {
   const [status, setStatus] = useState('')
 
   const send = async (file: File) => {
@@ -37,14 +37,19 @@ export default function FileField({ label, name, value, onChange, onBusy, blob, 
 
   return (
     <div className="ad-field">
-      <label>
-        {label}
-        <input type="file" accept={accept} onChange={(e) => e.target.files?.[0] && send(e.target.files[0])} />
+      <label className={subtle ? 'ad-file ad-file--subtle' : 'ad-file'}>
+        <span className="ad-file-title">{label}</span>
+        <input className="ad-file-input" type="file" accept={accept} onChange={(e) => e.target.files?.[0] && send(e.target.files[0])} />
+        <span className="ad-file-box">
+          <span className="ad-file-btn">{value ? 'Cambiar archivo' : 'Elegir archivo'}</span>
+          <span className="ad-file-name">{value ? fileName(value) : 'Ningún archivo'}</span>
+        </span>
       </label>
       <input type="hidden" name={name} value={value} />
       {value && (
         <p className="ad-meta">
-          Actual: <a href={value} target="_blank" rel="noopener">{fileName(value)}</a>{' '}
+          <a href={value} target="_blank" rel="noopener">Ver archivo</a>
+          {' · '}
           <button type="button" className="ad-link" onClick={() => onChange('')}>
             Quitar
           </button>

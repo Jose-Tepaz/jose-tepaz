@@ -127,3 +127,24 @@
 .ad-icons button:hover { border-color: rgba(90,174,255,.5); color: #fff; }
 .ad-icons button[aria-pressed='true'] { border-color: #5aaeff; background: rgba(90,174,255,.15); color: #5aaeff; }
 .ad-icons svg { width: 22px; height: 22px; }
+.ad-icons-more { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.ad-icons-more .ad-link:first-child:not(:only-child), .ad-icons-more .ad-link[aria-expanded] { color: #5aaeff; }
+
+/* selector de archivo: sin el control nativo en inglés */
+.ad-file { position: relative; }
+.ad-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ad-file-box { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 14px; border: 1px dashed rgba(255,255,255,.22); background: #0b0e13; cursor: pointer; }
+.ad-file:hover .ad-file-box { border-color: rgba(90,174,255,.6); }
+.ad-file-input:focus-visible ~ .ad-file-box { outline: 2px solid #5aaeff; outline-offset: 2px; }
+.ad-file-btn { flex: none; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: .85rem; font-weight: 600; }
+.ad-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 400; color: rgba(255,255,255,.6); }
+.ad-file--subtle .ad-file-title { font-size: .8rem; font-weight: 400; color: rgba(255,255,255,.5); }
+.ad-icons-more .ad-link { font-size: .8rem; text-underline-offset: 3px; }
+
+/* editor de texto con botones de formato */
+.ad-hint { display: block; margin: -2px 0 8px; font-size: .8rem; font-weight: 400; color: rgba(255,255,255,.5); }
+.ad-md-bar { display: flex; gap: 4px; padding: 6px; border: 1px solid rgba(255,255,255,.2); border-bottom: 0; border-radius: 12px 12px 0 0; background: #14181f; }
+.ad-md-bar button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.75); cursor: pointer; }
+.ad-md-bar button:hover { background: rgba(255,255,255,.1); color: #fff; }
+.ad-md-bar svg { width: 18px; height: 18px; }
+.ad-md-bar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }

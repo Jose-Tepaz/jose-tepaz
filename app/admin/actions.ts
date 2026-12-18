@@ -7,7 +7,7 @@ import { checkPassword, createSession, destroySession, requireAdmin } from '@/li
 import { db } from '@/lib/db'
 import { resources } from '@/lib/db/schema'
 import { isCoverIcon } from '@/components/recursos/icons'
-import { MAX_SLUG, RESOURCE_TYPES, slugify, type ResourceType } from '@/lib/resources/types'
+import { MAX_SLUG, cleanBody, RESOURCE_TYPES, slugify, type ResourceType } from '@/lib/resources/types'
 
 export type FormState = { error?: string }
 
@@ -90,7 +90,7 @@ export async function saveResource(_: FormState, form: FormData): Promise<FormSt
     summary,
     type,
     status,
-    bodyMd: get('bodyMd') || null,
+    bodyMd: cleanBody(String(form.get('bodyMd') ?? '')) || null,
     fileUrl: fileUrl || null,
     promptText: promptText || null,
     externalUrl: externalUrl || null,

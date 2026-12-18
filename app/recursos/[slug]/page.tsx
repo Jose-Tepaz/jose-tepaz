@@ -5,7 +5,7 @@ import Markdown from 'react-markdown'
 import ResourceActions from '@/components/recursos/ResourceActions'
 import ResourceCard, { Media } from '@/components/recursos/ResourceCard'
 import { getPublished, listPublished } from '@/lib/resources/queries'
-import { TYPE_LABEL } from '@/lib/resources/types'
+import { TYPE_LABEL, splitHowTo } from '@/lib/resources/types'
 
 export const revalidate = 86400
 
@@ -14,20 +14,6 @@ export async function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> }
-
-/**
- * Si la descripción trae una sección «### Cómo …» (usarlo, empezar), se separa para mostrarla bajo el botón;
- * el resto se queda como descripción a la izquierda.
- */
-function splitHowTo(md: string) {
-  const parts = md.split(/^(?=###[ \t])/m)
-  const i = parts.findIndex((p) => /^###[ \t]+c[oó]mo\b/i.test(p))
-  if (i === -1) return { rest: md, how: null }
-  const [head, ...body] = parts[i].split('\n')
-  const how = { title: head.replace(/^###[ \t]+/, '').trim(), // las comillas «» se quitan: la palabra se escribe normal
-    body: body.join('\n').trim().replace(/«([^»]+)»/g, '$1') }
-  return { rest: parts.filter((_, j) => j !== i).join('').trim(), how }
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await getPublished((await params).slug)

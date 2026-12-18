@@ -5,8 +5,9 @@ import { startTransition, useActionState, useState } from 'react'
 import { saveResource } from '@/app/admin/actions'
 import { TYPE_ICON } from '@/components/recursos/ResourceCard'
 import { COVER_ICONS, coverIcon, iconCover } from '@/components/recursos/icons'
-import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify, type ResourceType } from '@/lib/resources/types'
+import { MAX_SLUG, RESOURCE_TYPES, TYPE_LABEL, slugify, composeBody, parseBody, type ResourceType } from '@/lib/resources/types'
 import FileField from './FileField'
+import MarkdownField from './MarkdownField'
 
 export type FormValues = {
   id: string
@@ -24,14 +25,26 @@ export type FormValues = {
   status: string
 }
 
+const ICONS_FIRST = 10
+
 export default function ResourceForm({ initial, blob }: { initial: FormValues; blob: boolean }) {
   const [state, action, pending] = useActionState(saveResource, {})
   // campos controlados: si hay un error al guardar, no se pierde lo escrito
+  // en la base de datos es un solo texto con secciones; en el formulario cada sección tiene su campo
   const [v, setV] = useState(initial)
+  const [body, setBody] = useState(() => parseBody(initial.bodyMd))
+  const setPart = (key: 'es' | 'hace' | 'how') => (value: string) => setBody((old) => ({ ...old, [key]: value }))
+  const bodyMd = composeBody(body)
   const [busy, setBusy] = useState(false)
+  const [moreIcons, setMoreIcons] = useState(false)
   // en un recurso nuevo el slug sigue al título hasta que se edite a mano
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.id))
   const chosenIcon = coverIcon(v.coverImageUrl)
+  // primero 10 iconos (dos filas); el resto, con «Ver más». Si el elegido está más abajo, se muestra todo.
+  const allIcons = Object.entries(COVER_ICONS)
+  const chosenIndex = allIcons.findIndex(([key]) => iconCover(key) === v.coverImageUrl)
+  const showAll = moreIcons || chosenIndex >= ICONS_FIRST
+  const iconList = showAll ? allIcons : allIcons.slice(0, ICONS_FIRST)
   const uploaded = v.coverImageUrl && !chosenIcon ? v.coverImageUrl : ''
   const CoverIcon = chosenIcon ?? TYPE_ICON[v.type as ResourceType] ?? TYPE_ICON.file
   const set = (key: keyof FormValues) => (value: string) => setV((old) => ({ ...old, [key]: value }))
@@ -52,6 +65,7 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
       }}
     >
       <input type="hidden" name="id" value={v.id} />
+      <input type="hidden" name="bodyMd" value={bodyMd} />
 
       <div className="ad-col">
         <fieldset className="ad-card">
@@ -119,10 +133,9 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
             </label>
           )}
 
-          <label>
-            Qué es y qué hace (Markdown, opcional; se muestra bajo el título)
-            <textarea rows={8} {...bind('bodyMd')} />
-          </label>
+          <MarkdownField label="Qué es" hint="Una o dos frases: de qué trata el recurso. Se muestra bajo el título." name="es" value={body.es} onChange={setPart('es')} rows={4} />
+          <MarkdownField label="Qué hace" hint="Qué consigue quien lo usa. Puedes usar viñetas." name="hace" value={body.hace} onChange={setPart('hace')} rows={4} />
+          <MarkdownField label="Cómo usarlo" hint="Los pasos, cortos. Se muestra bajo el botón, dentro de la tarjeta." name="how" value={body.how} onChange={setPart('how')} rows={3} />
         </fieldset>
       </div>
 
@@ -170,19 +183,26 @@ export default function ResourceForm({ initial, blob }: { initial: FormValues; b
           <div className="ad-field">
             <span className="ad-label">Icono (elige uno)</span>
             <div className="ad-icons" role="group" aria-label="Icono del recurso">
-              {Object.entries(COVER_ICONS).map(([key, { label, Icon }]) => (
+              {iconList.map(([key, { label, Icon }]) => (
                 <button key={key} type="button" title={label} aria-label={label} aria-pressed={v.coverImageUrl === iconCover(key)} onClick={() => set('coverImageUrl')(iconCover(key))}>
                   <Icon aria-hidden="true" strokeWidth={1.5} />
                 </button>
               ))}
             </div>
-            {chosenIcon && (
-              <button type="button" className="ad-link" onClick={() => set('coverImageUrl')('')}>
-                Usar el icono del tipo
-              </button>
-            )}
+            <div className="ad-icons-more">
+              {allIcons.length > ICONS_FIRST && (
+                <button type="button" className="ad-link" aria-expanded={showAll} onClick={() => setMoreIcons(!showAll)}>
+                  {showAll ? 'Ver menos' : 'Ver más iconos'}
+                </button>
+              )}
+              {chosenIcon && (
+                <button type="button" className="ad-link" onClick={() => set('coverImageUrl')('')}>
+                  Usar el icono del tipo
+                </button>
+              )}
+            </div>
           </div>
-          <FileField label="…o sube tu propia imagen (PNG o SVG)" name="coverUpload" value={uploaded} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+          <FileField subtle label="…o sube tu propia imagen (PNG o SVG)" name="coverUpload" value={uploaded} onChange={set('coverImageUrl')} onBusy={setBusy} blob={blob} accept="image/png,image/jpeg,image/webp,image/svg+xml" />
           <label>
             Etiquetas (separadas por comas)
             <input {...bind('tags')} />
